@@ -25,7 +25,10 @@ export const tableRouter = Router();
 tableRouter.use(requireAuth);
 
 function resolveClientBaseUrl(req: import('express').Request): string {
-  const configured = env.clientUrl.split(',').map((u) => u.trim()).filter(Boolean);
+  const configured = env.clientUrl
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   const origin = req.headers.origin;
   if (typeof origin === 'string' && configured.includes(origin)) {
     return origin;
