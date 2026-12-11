@@ -1,0 +1,17 @@
+{
+  "name": "dinovo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dinovo — Smarter Restaurants. Better Experiences.",
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm --prefix client run build",
+    "build:all": "npm --prefix server run build && npm --prefix client run build",
+    "db:generate": "npm --prefix server run db:generate",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "test:server": "npm --prefix server test",
+    "preview": "npm --prefix client run preview"
+  }
+}

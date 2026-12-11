@@ -1,0 +1,1704 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  BellRing,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Gamepad2,
+  Gift,
+  Info,
+  MapPin,
+  Menu,
+  MessageSquarePlus,
+  Minus,
+  Phone,
+  Plus,
+  RefreshCw,
+  Search,
+  ShoppingBag,
+  Star,
+  Utensils,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { FunZoneModal } from '../../components/customer/FunZoneModal';
+import {
+  getCachedRestaurantMenu,
+  saveCachedRestaurantMenu,
+} from '../../lib/offlineMenuDb';
+import { ApiError } from '../../services/api';
+import {
+  publicMenuService,
+  type ConfirmedOrderResult,
+  type CustomerLoyaltyPortal,
+  type PublicMenuResponse,
+  type PublicReviewRecord,
+} from '../../services/publicMenuService';
+
+type EngagementModal = 'reviews' | 'loyalty' | 'fun' | 'about' | null;
+
+export function CustomerMenuPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const tableToken = searchParams.get('table');
+
+  const [data, setData] = useState<PublicMenuResponse | null>(null);
+  const [isCachedView, setIsCachedView] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [error, setError] = useState('');
+
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [search, setSearch] = useState('');
+  const [vegOnly, setVegOnly] = useState(false);
+
+  // Guest Token (per restaurant)
+  const guestStorageKey = slug ? `dinovo_guest_${slug}` : '';
+  const [guestToken, setGuestToken] = useState<string | null>(() =>
+    guestStorageKey ? localStorage.getItem(guestStorageKey) : null
+  );
+
+  // Top-right 4-item Hamburger Drawer & Modals
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<EngagementModal>(null);
+
+  // Reviews Modal State
+  const [reviewsData, setReviewsData] = useState<{
+    averageRating: number | null;
+    totalReviews: number;
+    reviews: PublicReviewRecord[];
+  } | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewerName, setReviewerName] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewMessage, setReviewMessage] = useState('');
+  const [reviewError, setReviewError] = useState('');
+
+  // Loyalty Modal State
+  const [loyaltyPortal, setLoyaltyPortal] = useState<CustomerLoyaltyPortal | null>(null);
+  const [recoverMobile, setRecoverMobile] = useState('');
+  const [recoverName, setRecoverName] = useState('');
+  const [loyaltyMessage, setLoyaltyMessage] = useState('');
+  const [loyaltyError, setLoyaltyError] = useState('');
+
+  // Mode A: Call Waiter
+  const [callingWaiter, setCallingWaiter] = useState(false);
+  const [waiterFeedback, setWaiterFeedback] = useState('');
+  const [waiterError, setWaiterError] = useState('');
+
+  // Mode B: Cart & Checkout
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'PAY_AT_COUNTER' | 'ONLINE'>(
+    'PAY_AT_COUNTER'
+  );
+  const [orderNotes, setOrderNotes] = useState('');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    couponCode: string;
+    offerTitle: string;
+    discountAmount: number;
+    taxAmount: number;
+    totalAmount: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState('');
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderResult | null>(null);
+
+  const loadMenu = useCallback(
+    async (isReconnect = false) => {
+      if (!slug) return;
+      if (isReconnect) {
+        setSyncing(true);
+      } else {
+        setLoading(true);
+      }
+
+      try {
+        const fresh = await publicMenuService.getMenu(slug, tableToken);
+        const saved = await saveCachedRestaurantMenu(slug, fresh);
+        setData(fresh);
+        setIsCachedView(false);
+        setLastSyncedAt(saved.lastSyncedAt);
+        setError('');
+
+        const availableIds = new Set(
+          fresh.categories.flatMap((c) => c.items.filter((i) => i.isAvailable).map((i) => i.id))
+        );
+        setCart((prev) => {
+          const next: Record<string, number> = {};
+          for (const [id, qty] of Object.entries(prev)) {
+            if (qty > 0 && availableIds.has(id)) next[id] = qty;
+          }
+          return next;
+        });
+      } catch (err) {
+        const cached = await getCachedRestaurantMenu(slug);
+        if (cached) {
+          setData(cached.data);
+          setIsCachedView(true);
+          setLastSyncedAt(cached.lastSyncedAt);
+          setError('');
+        } else if (!navigator.onLine) {
+          setError('An internet connection is required to load this menu for the first time.');
+        } else {
+          setError(err instanceof ApiError ? err.message : 'Unable to load menu.');
+        }
+      } finally {
+        setLoading(false);
+        setSyncing(false);
+      }
+    },
+    [slug, tableToken]
+  );
+
+  useEffect(() => {
+    void loadMenu(false);
+  }, [loadMenu]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      void loadMenu(true);
+    };
+    const onOffline = () => {
+      setIsOnline(false);
+      setIsCachedView(true);
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [loadMenu]);
+
+  const openReviewsModal = async () => {
+    setActiveModal('reviews');
+    setDrawerOpen(false);
+    setReviewMessage('');
+    setReviewError('');
+    if (!slug || !isOnline) return;
+    try {
+      const res = await publicMenuService.getReviews(slug);
+      setReviewsData(res);
+    } catch {
+      // handled gracefully
+    }
+  };
+
+  const loadLoyalty = async (overrideToken?: string) => {
+    if (!slug || !isOnline) return;
+    const tokenToUse = overrideToken ?? guestToken;
+    const portal = await publicMenuService.getLoyaltyPortal(slug, tokenToUse);
+    setLoyaltyPortal(portal);
+    setGuestToken(portal.customer.guestToken);
+    if (guestStorageKey) {
+      localStorage.setItem(guestStorageKey, portal.customer.guestToken);
+    }
+  };
+
+  const openLoyaltyModal = async () => {
+    setActiveModal('loyalty');
+    setDrawerOpen(false);
+    setLoyaltyMessage('');
+    setLoyaltyError('');
+    if (!isOnline) return;
+    try {
+      await loadLoyalty();
+    } catch (err) {
+      setLoyaltyError(err instanceof ApiError ? err.message : 'Unable to load loyalty status.');
+    }
+  };
+
+  const handleReviewSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!slug || !isOnline) return;
+    setReviewError('');
+    setReviewMessage('');
+    try {
+      const res = await publicMenuService.submitReview(slug, {
+        guestToken,
+        reviewerName: reviewerName.trim() || 'Guest',
+        rating: reviewRating,
+        comment: reviewComment.trim() || null,
+      });
+      setReviewComment('');
+      setReviewMessage(res.message);
+      const updated = await publicMenuService.getReviews(slug);
+      setReviewsData(updated);
+      void loadMenu(true);
+    } catch (err) {
+      setReviewError(err instanceof ApiError ? err.message : 'Unable to submit review.');
+    }
+  };
+
+  const handleRecoverLoyalty = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!slug || !isOnline) return;
+    setLoyaltyError('');
+    setLoyaltyMessage('');
+    try {
+      const res = await publicMenuService.recoverLoyalty(slug, {
+        guestToken: guestToken || undefined,
+        mobile: recoverMobile,
+        name: recoverName.trim() || undefined,
+      });
+      setLoyaltyMessage(res.message);
+      setRecoverMobile('');
+      await loadLoyalty(res.guestToken);
+    } catch (err) {
+      setLoyaltyError(
+        err instanceof ApiError ? err.details?.[0]?.message || err.message : 'Recovery failed.'
+      );
+    }
+  };
+
+  const handleRedeemMilestone = async (milestoneId: string) => {
+    if (!slug || !guestToken || !isOnline) return;
+    setLoyaltyError('');
+    setLoyaltyMessage('');
+    try {
+      const res = await publicMenuService.redeemLoyalty(slug, { guestToken, milestoneId });
+      setLoyaltyMessage(res.message);
+      await loadLoyalty();
+    } catch (err) {
+      setLoyaltyError(err instanceof ApiError ? err.message : 'Unable to redeem reward.');
+    }
+  };
+
+  const allItems = useMemo(() => {
+    if (!data) return [];
+    return data.categories.flatMap((c) => c.items);
+  }, [data]);
+
+  const filteredCategories = useMemo(() => {
+    if (!data) return [];
+    const q = search.trim().toLowerCase();
+    return data.categories
+      .filter((cat) => selectedCategory === 'ALL' || cat.id === selectedCategory)
+      .map((cat) => ({
+        ...cat,
+        items: cat.items.filter((item) => {
+          if (vegOnly && !item.isVeg) return false;
+          if (!q) return true;
+          return (
+            item.name.toLowerCase().includes(q) ||
+            (item.description && item.description.toLowerCase().includes(q))
+          );
+        }),
+      }))
+      .filter((cat) => cat.items.length > 0);
+  }, [data, selectedCategory, search, vegOnly]);
+
+  const cartItems = useMemo(() => {
+    return Object.entries(cart)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => {
+        const item = allItems.find((i) => i.id === id);
+        return item ? { item, qty } : null;
+      })
+      .filter((entry): entry is { item: (typeof allItems)[number]; qty: number } => Boolean(entry));
+  }, [cart, allItems]);
+
+  const cartSummary = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    for (const { item, qty } of cartItems) {
+      if (item.isAvailable) {
+        count += qty;
+        total += item.price * qty;
+      }
+    }
+    return { count, total };
+  }, [cartItems]);
+
+  const adjustCart = (id: string, delta: number) => {
+    setOrderError('');
+    setCouponError('');
+    setAppliedCoupon(null);
+    setCart((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] || 0) + delta) }));
+  };
+
+  useEffect(() => {
+    const opts = data?.restaurant.paymentOptions;
+    if (!opts) return;
+    if (paymentMethod === 'PAY_AT_COUNTER' && !opts.allowPayAtCounter && opts.allowOnlinePayment) {
+      setPaymentMethod('ONLINE');
+    } else if (paymentMethod === 'ONLINE' && !opts.allowOnlinePayment && opts.allowPayAtCounter) {
+      setPaymentMethod('PAY_AT_COUNTER');
+    }
+  }, [data?.restaurant.paymentOptions, paymentMethod]);
+
+  const handleApplyCoupon = async (overrideCode?: string) => {
+    if (!slug || !isOnline || cartItems.length === 0) return;
+    const code = (overrideCode ?? couponInput).trim().toUpperCase();
+    if (!code) return;
+    setCouponError('');
+    setApplyingCoupon(true);
+    try {
+      const res = await publicMenuService.validateCoupon(slug, {
+        couponCode: code,
+        items: cartItems.map(({ item, qty }) => ({ menuItemId: item.id, quantity: qty })),
+      });
+      setCouponInput(res.preview.couponCode);
+      setAppliedCoupon({
+        couponCode: res.preview.couponCode,
+        offerTitle: res.preview.offerTitle,
+        discountAmount: res.preview.discountAmount,
+        taxAmount: res.preview.taxAmount,
+        totalAmount: res.preview.totalAmount,
+      });
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err instanceof ApiError ? err.message : 'Unable to apply coupon.');
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+  const handleCallWaiter = async () => {
+    if (!slug || !isOnline) return;
+    setCallingWaiter(true);
+    setWaiterError('');
+    setWaiterFeedback('');
+    try {
+      const res = await publicMenuService.callWaiter(slug, { tableToken });
+      setWaiterFeedback(res.message);
+    } catch (err) {
+      setWaiterError(err instanceof ApiError ? err.message : 'Unable to notify waiter.');
+    } finally {
+      setCallingWaiter(false);
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    if (!slug || !isOnline || cartItems.length === 0) return;
+    setPlacingOrder(true);
+    setOrderError('');
+    try {
+      let activeGuestToken = guestToken;
+      if (!activeGuestToken) {
+        const portal = await publicMenuService.getLoyaltyPortal(slug);
+        activeGuestToken = portal.customer.guestToken;
+        setGuestToken(activeGuestToken);
+        if (guestStorageKey) localStorage.setItem(guestStorageKey, activeGuestToken);
+      }
+
+      const res = await publicMenuService.placeOrder(slug, {
+        tableToken,
+        guestToken: activeGuestToken,
+        couponCode: appliedCoupon?.couponCode || null,
+        paymentMethod,
+        notes: orderNotes.trim() || null,
+        items: cartItems.map(({ item, qty }) => ({ menuItemId: item.id, quantity: qty })),
+      });
+      setConfirmedOrder(res.order);
+      setCart({});
+      setOrderNotes('');
+      setAppliedCoupon(null);
+      setCouponInput('');
+      setCheckoutOpen(false);
+    } catch (err) {
+      setOrderError(err instanceof ApiError ? err.message : 'Order could not be placed.');
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center p-6 text-sm"
+        style={{ backgroundColor: 'var(--dinovo-surface)', color: 'var(--dinovo-slate-blue)' }}
+      >
+        Loading digital menu...
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center p-6 text-center"
+        style={{ backgroundColor: 'var(--dinovo-surface)' }}
+      >
+        <div
+          className="max-w-sm rounded-2xl bg-white p-6 space-y-3"
+          style={{ border: '1px solid var(--dinovo-border)' }}
+        >
+          <h1 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+            Menu Unavailable
+          </h1>
+          <p className="text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>
+            {error || 'Restaurant menu could not be found.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const { restaurant, tableSession, categories } = data;
+  const isOnlineMode = restaurant.orderingMode === 'ONLINE';
+  const showOfflineBanner = !isOnline || isCachedView;
+
+  return (
+    <div className="min-h-screen pb-28" style={{ backgroundColor: 'var(--dinovo-surface)' }}>
+      <div
+        className="max-w-2xl mx-auto min-h-screen bg-white"
+        style={{
+          borderLeft: '1px solid var(--dinovo-border)',
+          borderRight: '1px solid var(--dinovo-border)',
+        }}
+      >
+        {/* Online / Offline & Sync Bar */}
+        <div
+          className="px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+          style={{
+            backgroundColor: showOfflineBanner
+              ? 'rgba(226, 202, 216, 0.55)'
+              : 'rgba(135, 167, 208, 0.22)',
+            color: 'var(--dinovo-navy)',
+            borderBottom: '1px solid var(--dinovo-border)',
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            {showOfflineBanner ? (
+              <>
+                <WifiOff className="h-3.5 w-3.5" />
+                You&apos;re viewing your saved menu.
+              </>
+            ) : (
+              <>
+                <Wifi className="h-3.5 w-3.5" />
+                You&apos;re viewing the latest menu.
+              </>
+            )}
+          </span>
+          <div className="flex items-center gap-2 text-[11px]">
+            {lastSyncedAt && <span>Last updated: {new Date(lastSyncedAt).toLocaleString()}</span>}
+            {isOnline && (
+              <button
+                type="button"
+                onClick={() => void loadMenu(true)}
+                className="inline-flex items-center gap-1 font-semibold underline cursor-pointer"
+                disabled={syncing}
+              >
+                <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
+                Sync
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showOfflineBanner && (
+          <div
+            className="px-4 py-1.5 text-[11px]"
+            style={{
+              backgroundColor: 'rgba(226, 202, 216, 0.3)',
+              color: 'var(--dinovo-slate-blue)',
+              borderBottom: '1px solid var(--dinovo-border)',
+            }}
+          >
+            Availability and prices may have changed since the last synchronization.
+          </div>
+        )}
+
+        {/* Header with Top-Right Hamburger Menu */}
+        <header
+          className={`px-5 py-6 flex items-start justify-between gap-4 ${
+            restaurant.theme?.fontPreference === 'classic'
+              ? 'font-serif'
+              : restaurant.theme?.fontPreference === 'compact'
+              ? 'tracking-tight'
+              : ''
+          }`}
+          style={{
+            backgroundColor: restaurant.theme?.primaryColor || 'var(--dinovo-navy)',
+            color: '#FFFFFF',
+          }}
+        >
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              {tableSession?.identified && (
+                <span
+                  className="rounded-full px-3 py-1 text-xs font-bold"
+                  style={{
+                    backgroundColor: restaurant.theme?.accentColor || 'var(--dinovo-powder-blue)',
+                    color: restaurant.theme?.primaryColor || 'var(--dinovo-navy)',
+                  }}
+                >
+                  {tableSession.tableName}
+                </span>
+              )}
+              <span
+                className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
+                  color: 'var(--dinovo-soft-pink)',
+                }}
+              >
+                {isOnlineMode ? 'Online Ordering Mode' : 'Order via Waiter'}
+              </span>
+              {restaurant.averageRating !== null && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
+                  <Star className="h-3.5 w-3.5 fill-amber-300" />
+                  {restaurant.averageRating} ({restaurant.reviewCount})
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl font-bold">{restaurant.name}</h1>
+            {restaurant.description && (
+              <p className="text-xs mt-1.5 opacity-85">{restaurant.description}</p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="p-2.5 rounded-xl cursor-pointer shrink-0 hover:bg-white/15"
+            style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+            aria-label="Open customer menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </header>
+
+        {/* Invalid / Revoked Table Token Warning */}
+        {tableSession && !tableSession.identified && (
+          <div
+            role="alert"
+            className="px-4 py-3 text-xs flex items-center gap-2"
+            style={{
+              backgroundColor: 'rgba(226, 202, 216, 0.55)',
+              color: 'var(--dinovo-navy)',
+              borderBottom: '1px solid var(--dinovo-border)',
+            }}
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{tableSession.reason}</span>
+          </div>
+        )}
+
+        {/* Confirmed Order Banner */}
+        {confirmedOrder && (
+          <div
+            className="m-4 rounded-2xl p-4 space-y-2"
+            style={{
+              backgroundColor: 'rgba(135, 167, 208, 0.2)',
+              border: '1px solid var(--dinovo-powder-blue)',
+              color: 'var(--dinovo-navy)',
+            }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 shrink-0" />
+                <div>
+                  <p className="text-sm font-bold">
+                    Order Confirmed · {confirmedOrder.orderRef}
+                  </p>
+                  <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                    {confirmedOrder.tableName
+                      ? `Table: ${confirmedOrder.tableName}`
+                      : 'General Menu Order (No table assigned)'}{' '}
+                    · Total: ₹{confirmedOrder.totalAmount.toFixed(2)}
+                    {confirmedOrder.couponCode ? ` (Coupon ${confirmedOrder.couponCode})` : ''}
+                    {confirmedOrder.taxAmount && confirmedOrder.taxAmount > 0
+                      ? ` incl. ₹${confirmedOrder.taxAmount.toFixed(2)} tax`
+                      : ''}{' '}
+                    · {confirmedOrder.status}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmedOrder(null)}
+                className="p-1 cursor-pointer"
+                aria-label="Dismiss order confirmation"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Search & Filters */}
+        <div
+          className="sticky top-0 z-10 bg-white px-4 py-3 space-y-2.5"
+          style={{ borderBottom: '1px solid var(--dinovo-border)' }}
+        >
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2"
+                style={{ color: 'var(--dinovo-slate-blue)' }}
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search dishes..."
+                className="w-full rounded-xl pl-9 pr-3 py-2 text-sm"
+                style={{ backgroundColor: 'var(--dinovo-surface)' }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setVegOnly((v) => !v)}
+              className="rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer shrink-0"
+              style={{
+                backgroundColor: vegOnly ? '#15803d' : 'var(--dinovo-surface)',
+                color: vegOnly ? '#FFFFFF' : 'var(--dinovo-navy)',
+              }}
+            >
+              Veg Only
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('ALL')}
+              className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+              style={{
+                backgroundColor:
+                  selectedCategory === 'ALL' ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
+                color: selectedCategory === 'ALL' ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+              }}
+            >
+              All
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                style={{
+                  backgroundColor:
+                    selectedCategory === cat.id ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
+                  color: selectedCategory === cat.id ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+                }}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Active Offers Strip */}
+        {data.activeOffers && data.activeOffers.length > 0 && (
+          <div className="px-4 pt-3 flex gap-2 overflow-x-auto">
+            {data.activeOffers.map((offer) => (
+              <div
+                key={offer.id}
+                className="shrink-0 rounded-xl px-3 py-2 text-xs"
+                style={{
+                  backgroundColor: 'rgba(226, 202, 216, 0.35)',
+                  border: '1px solid var(--dinovo-border)',
+                  color: 'var(--dinovo-navy)',
+                }}
+              >
+                <span className="font-bold">{offer.title}</span>
+                {offer.couponCode && (
+                  <span
+                    className="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold"
+                    style={{ backgroundColor: '#FFFFFF' }}
+                  >
+                    Code: {offer.couponCode}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Menu Items */}
+        <div className="p-4 space-y-6">
+          {filteredCategories.length === 0 ? (
+            <p className="text-center py-10 text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>
+              No menu items available yet.
+            </p>
+          ) : (
+            filteredCategories.map((cat) => (
+              <section key={cat.id} className="space-y-3">
+                <div>
+                  <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                    {cat.name}
+                  </h2>
+                  {cat.description && (
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      {cat.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  {cat.items.map((item) => {
+                    const qty = cart[item.id] || 0;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`rounded-2xl p-4 flex items-start justify-between gap-3 ${
+                          !item.isAvailable ? 'opacity-55' : ''
+                        }`}
+                        style={{
+                          border: '1px solid var(--dinovo-border)',
+                          backgroundColor: '#FFFFFF',
+                        }}
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="h-3 w-3 rounded-sm border flex items-center justify-center shrink-0"
+                              style={{ borderColor: item.isVeg ? '#15803d' : '#b91c1c' }}
+                            >
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: item.isVeg ? '#15803d' : '#b91c1c' }}
+                              />
+                            </span>
+                            {item.isRecommended && (
+                              <span
+                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                style={{
+                                  backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                                  color: 'var(--dinovo-navy)',
+                                }}
+                              >
+                                Recommended
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-bold text-sm mt-1" style={{ color: 'var(--dinovo-navy)' }}>
+                            {item.name}
+                          </h3>
+                          {item.description && (
+                            <p className="text-xs mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                              {item.description}
+                            </p>
+                          )}
+                          <p className="text-sm font-bold mt-2" style={{ color: 'var(--dinovo-navy)' }}>
+                            ₹{item.price.toFixed(2)}
+                            {!item.isAvailable && (
+                              <span className="ml-2 text-xs font-normal">(Unavailable)</span>
+                            )}
+                          </p>
+                        </div>
+
+                        {item.imageUrl && restaurant.theme?.showFoodImages !== false && (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            className="h-16 w-16 rounded-xl object-cover shrink-0"
+                          />
+                        )}
+
+                        {isOnlineMode && item.isAvailable && (
+                          <div className="shrink-0 self-end">
+                            {qty === 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => adjustCart(item.id, 1)}
+                                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                                style={{
+                                  backgroundColor: 'var(--dinovo-navy)',
+                                  color: '#FFFFFF',
+                                }}
+                              >
+                                Add
+                              </button>
+                            ) : (
+                              <div
+                                className="inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5"
+                                style={{
+                                  backgroundColor: 'var(--dinovo-navy)',
+                                  color: '#FFFFFF',
+                                }}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => adjustCart(item.id, -1)}
+                                  className="cursor-pointer"
+                                  aria-label={`Decrease ${item.name}`}
+                                >
+                                  <Minus className="h-3.5 w-3.5" />
+                                </button>
+                                <span className="text-xs font-bold">{qty}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustCart(item.id, 1)}
+                                  className="cursor-pointer"
+                                  aria-label={`Increase ${item.name}`}
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Action Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-20 p-3">
+        <div
+          className="max-w-2xl mx-auto rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3"
+          style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+        >
+          {!isOnlineMode ? (
+            <>
+              <div className="flex items-start gap-2.5 text-xs min-w-0">
+                <Utensils
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  style={{ color: 'var(--dinovo-powder-blue)' }}
+                />
+                <div className="min-w-0">
+                  {isOnline ? (
+                    <>
+                      <p className="font-semibold">
+                        {waiterFeedback ||
+                          (tableSession?.identified
+                            ? `Ready to order at ${tableSession.tableName}?`
+                            : 'Ready to order?')}
+                      </p>
+                      {waiterError ? (
+                        <p className="text-[11px] mt-0.5" style={{ color: 'var(--dinovo-soft-pink)' }}>
+                          {waiterError}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] opacity-80">
+                          Browse the menu and call or ask your waiter to place your order.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="font-semibold">
+                      Please call or ask your waiter to place your order.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {!isOnline && restaurant.phone && (
+                  <a
+                    href={`tel:${restaurant.phone}`}
+                    className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold"
+                    style={{
+                      backgroundColor: 'var(--dinovo-powder-blue)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    Call
+                  </a>
+                )}
+                {isOnline && (
+                  <button
+                    type="button"
+                    disabled={callingWaiter}
+                    onClick={handleCallWaiter}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer disabled:opacity-60"
+                    style={{
+                      backgroundColor: 'var(--dinovo-powder-blue)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    <BellRing className="h-3.5 w-3.5" />
+                    {callingWaiter ? 'Calling...' : 'Call Waiter'}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2.5 text-xs">
+                <ShoppingBag
+                  className="h-4 w-4 shrink-0"
+                  style={{ color: 'var(--dinovo-powder-blue)' }}
+                />
+                <div>
+                  <p className="font-bold">
+                    {cartSummary.count === 0
+                      ? 'Add items to cart'
+                      : `${cartSummary.count} item(s) · ₹${cartSummary.total.toFixed(2)}`}
+                  </p>
+                  <p className="text-[11px] opacity-80">
+                    {!isOnline
+                      ? 'Reconnect to the internet to submit your order.'
+                      : tableSession?.identified
+                      ? `Table: ${tableSession.tableName}`
+                      : 'General menu (no table assigned)'}
+                  </p>
+                </div>
+              </div>
+              {cartSummary.count > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer shrink-0"
+                  style={{
+                    backgroundColor: 'var(--dinovo-powder-blue)',
+                    color: 'var(--dinovo-navy)',
+                  }}
+                >
+                  Review Order
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Exact 4-Option Top-Right Hamburger Drawer */}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-40 flex justify-end"
+          style={{ backgroundColor: 'rgba(14, 27, 72, 0.48)' }}
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            className="w-80 max-w-full bg-white h-full p-5 flex flex-col justify-between shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <div
+                className="flex items-center justify-between pb-4"
+                style={{ borderBottom: '1px solid var(--dinovo-border)' }}
+              >
+                <span className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                  {restaurant.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-1.5 rounded-lg cursor-pointer"
+                  aria-label="Close drawer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <nav aria-label="Customer options" className="mt-4 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => void openReviewsModal()}
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  style={{ color: 'var(--dinovo-navy)' }}
+                >
+                  <MessageSquarePlus className="h-4 w-4" />
+                  Reviews &amp; Feedback
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void openLoyaltyModal()}
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  style={{ color: 'var(--dinovo-navy)' }}
+                >
+                  <Gift className="h-4 w-4" />
+                  Loyalty Points &amp; Streaks
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setActiveModal('fun');
+                  }}
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  style={{ color: 'var(--dinovo-navy)' }}
+                >
+                  <Gamepad2 className="h-4 w-4" />
+                  Fun Zone
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setActiveModal('about');
+                  }}
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  style={{ color: 'var(--dinovo-navy)' }}
+                >
+                  <Info className="h-4 w-4" />
+                  About Restaurant
+                </button>
+              </nav>
+            </div>
+
+            <p className="text-[11px] text-center" style={{ color: 'var(--dinovo-slate-blue)' }}>
+              Powered by Dinovo
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 1. Reviews & Feedback Modal */}
+      {activeModal === 'reviews' && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                Reviews &amp; Feedback
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 cursor-pointer"
+                aria-label="Close reviews"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {!isOnline ? (
+              <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                An internet connection is required to view and submit reviews.
+              </p>
+            ) : (
+              <>
+                {reviewMessage && (
+                  <div
+                    className="rounded-xl px-3 py-2 text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'rgba(135, 167, 208, 0.25)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    {reviewMessage}
+                  </div>
+                )}
+                {reviewError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    {reviewError}
+                  </div>
+                )}
+
+                <form onSubmit={handleReviewSubmit} className="space-y-3">
+                  <div>
+                    <p className="text-xs font-medium mb-1">Your Rating</p>
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewRating(star)}
+                          className="p-1 cursor-pointer"
+                          aria-label={`Rate ${star} stars`}
+                        >
+                          <Star
+                            className={`h-6 w-6 ${
+                              star <= reviewRating
+                                ? 'fill-amber-400 text-amber-500'
+                                : 'text-slate-300'
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={reviewerName}
+                    onChange={(e) => setReviewerName(e.target.value)}
+                    placeholder="Your Name (optional)"
+                    className="w-full rounded-xl px-3 py-2 text-sm"
+                    style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                  />
+                  <textarea
+                    rows={3}
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Share your dining experience..."
+                    className="w-full rounded-xl px-3 py-2 text-sm"
+                    style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                  />
+                  <button
+                    type="submit"
+                    className="w-full rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer"
+                    style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                  >
+                    Submit Feedback
+                  </button>
+                </form>
+
+                {reviewsData && (
+                  <div className="pt-3 space-y-2.5" style={{ borderTop: '1px solid var(--dinovo-border)' }}>
+                    <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                      Guest Reviews ({reviewsData.totalReviews})
+                    </p>
+                    {reviewsData.reviews.length === 0 ? (
+                      <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                        Be the first to leave feedback!
+                      </p>
+                    ) : (
+                      reviewsData.reviews.map((rev) => (
+                        <div
+                          key={rev.id}
+                          className="rounded-xl p-3 text-xs space-y-1"
+                          style={{ backgroundColor: 'var(--dinovo-surface)' }}
+                        >
+                          <div className="flex justify-between font-bold">
+                            <span>{rev.reviewerName}</span>
+                            <span>{'★'.repeat(rev.rating)}</span>
+                          </div>
+                          {rev.comment && <p>{rev.comment}</p>}
+                          {rev.ownerReply && (
+                            <p className="pt-1 text-[11px] font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                              Restaurant reply: {rev.ownerReply}
+                            </p>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 2. Loyalty Points & Streaks Modal */}
+      {activeModal === 'loyalty' && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                Loyalty Points &amp; Streaks
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 cursor-pointer"
+                aria-label="Close loyalty"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {!isOnline ? (
+              <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                Reconnect to the internet to check your verified points and rewards.
+              </p>
+            ) : !loyaltyPortal ? (
+              <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                Loading loyalty profile...
+              </p>
+            ) : (
+              <>
+                {loyaltyMessage && (
+                  <div
+                    className="rounded-xl px-3 py-2 text-xs font-semibold"
+                    style={{
+                      backgroundColor: 'rgba(135, 167, 208, 0.25)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    {loyaltyMessage}
+                  </div>
+                )}
+                {loyaltyError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl px-3 py-2 text-xs"
+                    style={{
+                      backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    {loyaltyError}
+                  </div>
+                )}
+
+                <div
+                  className="rounded-2xl p-4 space-y-2"
+                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs opacity-80">Available Points</p>
+                      <p className="text-2xl font-extrabold">{loyaltyPortal.customer.loyaltyPoints}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs opacity-80">Guest Code</p>
+                      <p className="font-mono text-sm font-bold" style={{ color: 'var(--dinovo-powder-blue)' }}>
+                        {loyaltyPortal.customer.guestCode}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs pt-1 opacity-90">
+                    <span className="inline-flex items-center gap-1">
+                      <Flame className="h-3.5 w-3.5" />
+                      Streak: {loyaltyPortal.customer.currentStreak} day(s)
+                    </span>
+                    <span>Visits: {loyaltyPortal.customer.totalVisits}</span>
+                  </div>
+                  <p className="text-[11px] opacity-75">
+                    {loyaltyPortal.orderingMode === 'MANUAL'
+                      ? 'Show your Guest Code to your waiter or cashier to verify visits.'
+                      : 'Completed online orders earn points automatically.'}
+                  </p>
+                </div>
+
+                {/* Reward Milestones */}
+                <div className="space-y-2">
+                  <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                    Available Rewards
+                  </p>
+                  {loyaltyPortal.milestones.length === 0 ? (
+                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      No reward milestones configured yet.
+                    </p>
+                  ) : (
+                    loyaltyPortal.milestones.map((m) => {
+                      const eligible = loyaltyPortal.customer.loyaltyPoints >= m.pointsRequired;
+                      return (
+                        <div
+                          key={m.id}
+                          className="rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
+                          style={{ backgroundColor: 'var(--dinovo-surface)' }}
+                        >
+                          <div>
+                            <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                              {m.title} ({m.pointsRequired} pts)
+                            </p>
+                            <p style={{ color: 'var(--dinovo-slate-blue)' }}>{m.rewardValue}</p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={!eligible}
+                            onClick={() => void handleRedeemMilestone(m.id)}
+                            className="rounded-lg px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-45"
+                            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                          >
+                            Redeem
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Optional Mobile Recovery */}
+                <form
+                  onSubmit={handleRecoverLoyalty}
+                  className="pt-3 space-y-2"
+                  style={{ borderTop: '1px solid var(--dinovo-border)' }}
+                >
+                  <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                    Optional Mobile Recovery
+                  </p>
+                  <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                    {loyaltyPortal.customer.mobile
+                      ? `Linked mobile: ${loyaltyPortal.customer.mobile}`
+                      : 'Link your mobile number to recover points across devices.'}
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="tel"
+                      required
+                      value={recoverMobile}
+                      onChange={(e) => setRecoverMobile(e.target.value)}
+                      placeholder="Mobile number"
+                      className="flex-1 rounded-xl px-3 py-1.5 text-xs"
+                      style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                    />
+                    <input
+                      type="text"
+                      value={recoverName}
+                      onChange={(e) => setRecoverName(e.target.value)}
+                      placeholder="Name"
+                      className="w-24 rounded-xl px-2.5 py-1.5 text-xs"
+                      style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+
+                {/* Transaction History */}
+                {loyaltyPortal.transactions.length > 0 && (
+                  <div className="pt-2 space-y-1.5" style={{ borderTop: '1px solid var(--dinovo-border)' }}>
+                    <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                      Recent Activity
+                    </p>
+                    {loyaltyPortal.transactions.slice(0, 6).map((tx) => (
+                      <div key={tx.id} className="flex justify-between text-xs">
+                        <span style={{ color: 'var(--dinovo-slate-blue)' }}>{tx.description}</span>
+                        <strong>{tx.pointsDelta >= 0 ? `+${tx.pointsDelta}` : tx.pointsDelta}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Fun Zone Modal */}
+      {activeModal === 'fun' && (
+        <FunZoneModal restaurantName={restaurant.name} onClose={() => setActiveModal(null)} />
+      )}
+
+      {/* 4. About Restaurant Modal */}
+      {activeModal === 'about' && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                About {restaurant.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 cursor-pointer"
+                aria-label="Close about"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {restaurant.story && (
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--dinovo-navy)' }}>
+                {restaurant.story}
+              </p>
+            )}
+            {restaurant.description && (
+              <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                {restaurant.description}
+              </p>
+            )}
+
+            <div className="space-y-2 text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+              {restaurant.address && (
+                <p className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <span>{restaurant.address}</span>
+                </p>
+              )}
+              {restaurant.phone && (
+                <p className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <a href={`tel:${restaurant.phone}`} className="underline">
+                    {restaurant.phone}
+                  </a>
+                </p>
+              )}
+              {restaurant.openingHours && (
+                <div className="rounded-xl p-3 space-y-1" style={{ backgroundColor: 'var(--dinovo-surface)' }}>
+                  <p className="font-bold flex items-center gap-1.5" style={{ color: 'var(--dinovo-navy)' }}>
+                    <Clock className="h-3.5 w-3.5" />
+                    Opening Hours
+                  </p>
+                  {Object.entries(restaurant.openingHours).map(([k, v]) => (
+                    <p key={k} className="flex justify-between">
+                      <span className="capitalize">{k}</span>
+                      <strong>{v}</strong>
+                    </p>
+                  ))}
+                </div>
+              )}
+              {restaurant.socialLinks && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {Object.entries(restaurant.socialLinks).map(([label, url]) => (
+                    <a
+                      key={label}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full px-3 py-1 text-xs font-semibold capitalize underline"
+                      style={{
+                        backgroundColor: 'var(--dinovo-surface)',
+                        color: 'var(--dinovo-navy)',
+                      }}
+                    >
+                      {label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mode B Cart & Checkout Modal */}
+      {checkoutOpen && isOnlineMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(14, 27, 72, 0.5)' }}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-xl"
+            style={{ border: '1px solid var(--dinovo-border)' }}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                Order Summary
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCheckoutOpen(false)}
+                className="p-1 cursor-pointer"
+                aria-label="Close order summary"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+              {tableSession?.identified
+                ? `Ordering for: ${tableSession.tableName}`
+                : 'General Restaurant QR — no table assigned.'}
+            </p>
+
+            {orderError && (
+              <div
+                role="alert"
+                className="rounded-xl px-3 py-2 text-xs"
+                style={{
+                  backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                  color: 'var(--dinovo-navy)',
+                }}
+              >
+                {orderError}
+              </div>
+            )}
+
+            <div className="max-h-56 overflow-y-auto space-y-2 divide-y" style={{ borderColor: 'var(--dinovo-border)' }}>
+              {cartItems.map(({ item, qty }) => (
+                <div key={item.id} className="pt-2 flex items-center justify-between gap-2 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-semibold truncate" style={{ color: 'var(--dinovo-navy)' }}>
+                      {item.name}
+                    </p>
+                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      ₹{item.price.toFixed(2)} × {qty}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => adjustCart(item.id, -1)}
+                      className="rounded px-2 py-0.5 text-xs border cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="text-xs font-bold">{qty}</span>
+                    <button
+                      type="button"
+                      onClick={() => adjustCart(item.id, 1)}
+                      className="rounded px-2 py-0.5 text-xs border cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1">Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value as 'PAY_AT_COUNTER' | 'ONLINE')}
+                className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                style={{ border: '1px solid var(--dinovo-border-strong)' }}
+              >
+                {(restaurant.paymentOptions?.allowPayAtCounter ?? true) && (
+                  <option value="PAY_AT_COUNTER">Pay at Counter / Waiter</option>
+                )}
+                {restaurant.paymentOptions?.allowOnlinePayment && (
+                  <option value="ONLINE">Online Payment</option>
+                )}
+              </select>
+              {restaurant.paymentOptions?.paymentNote && (
+                <p className="text-[11px] mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                  {restaurant.paymentOptions.paymentNote}
+                </p>
+              )}
+              {paymentMethod === 'ONLINE' && restaurant.paymentOptions?.upiId && (
+                <p className="text-[11px] mt-0.5 font-semibold" style={{ color: 'var(--dinovo-navy)' }}>
+                  UPI ID: {restaurant.paymentOptions.upiId}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium">Promo / Coupon Code</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  placeholder="Enter coupon code"
+                  className="flex-1 rounded-xl px-3 py-2 text-sm uppercase"
+                  style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                />
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput('');
+                      setCouponError('');
+                    }}
+                    className="rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer"
+                    style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!isOnline || applyingCoupon || !couponInput.trim()}
+                    onClick={() => void handleApplyCoupon()}
+                    className="rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    style={{
+                      backgroundColor: 'var(--dinovo-powder-blue)',
+                      color: 'var(--dinovo-navy)',
+                    }}
+                  >
+                    {applyingCoupon ? 'Checking...' : 'Apply'}
+                  </button>
+                )}
+              </div>
+              {couponError && (
+                <p className="text-xs text-rose-700 font-medium">{couponError}</p>
+              )}
+              {appliedCoupon && (
+                <p className="text-xs text-emerald-700 font-medium">
+                  Applied {appliedCoupon.couponCode} ({appliedCoupon.offerTitle}) · -₹
+                  {appliedCoupon.discountAmount.toFixed(2)}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium mb-1">Cooking Notes (Optional)</label>
+              <input
+                type="text"
+                value={orderNotes}
+                onChange={(e) => setOrderNotes(e.target.value)}
+                placeholder="Less spicy, extra napkins..."
+                className="w-full rounded-xl px-3 py-2 text-sm"
+                style={{ border: '1px solid var(--dinovo-border-strong)' }}
+              />
+            </div>
+
+            <div
+              className="pt-3 space-y-1 text-xs"
+              style={{ borderTop: '1px solid var(--dinovo-border)', color: 'var(--dinovo-slate-blue)' }}
+            >
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>₹{cartSummary.total.toFixed(2)}</span>
+              </div>
+              {appliedCoupon && appliedCoupon.discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-700 font-medium">
+                  <span>Discount ({appliedCoupon.couponCode})</span>
+                  <span>-₹{appliedCoupon.discountAmount.toFixed(2)}</span>
+                </div>
+              )}
+              {restaurant.taxConfig?.taxEnabled && (
+                <div className="flex justify-between">
+                  <span>
+                    {restaurant.taxConfig.taxLabel} ({restaurant.taxConfig.taxRate}%)
+                  </span>
+                  <span>
+                    ₹
+                    {(
+                      appliedCoupon?.taxAmount ??
+                      ((cartSummary.total - (appliedCoupon?.discountAmount || 0)) *
+                        restaurant.taxConfig.taxRate) /
+                        100
+                    ).toFixed(2)}
+                  </span>
+                </div>
+              )}
+              <div
+                className="pt-1 flex items-center justify-between font-bold text-base"
+                style={{ color: 'var(--dinovo-navy)' }}
+              >
+                <span>Total</span>
+                <span>
+                  ₹
+                  {(
+                    appliedCoupon?.totalAmount ??
+                    cartSummary.total +
+                      (restaurant.taxConfig?.taxEnabled
+                        ? (cartSummary.total * restaurant.taxConfig.taxRate) / 100
+                        : 0)
+                  ).toFixed(2)}
+                </span>
+              </div>
+            </div>
+
+            {!isOnline && (
+              <p className="text-xs font-medium" style={{ color: 'var(--dinovo-navy)' }}>
+                You are offline. Reconnect to the internet to confirm your order.
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={!isOnline || placingOrder || cartItems.length === 0}
+              onClick={handlePlaceOrder}
+              className="w-full rounded-xl px-4 py-3 text-sm font-bold cursor-pointer disabled:opacity-50"
+              style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            >
+              {!isOnline
+                ? 'Offline — Reconnect to Confirm'
+                : placingOrder
+                ? 'Submitting Order...'
+                : 'Confirm Order'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

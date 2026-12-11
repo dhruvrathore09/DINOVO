@@ -1,0 +1,20 @@
+:root {
+  /* Official Dinovo Six-Colour Palette */
+  --dinovo-navy: #0e1b48;
+  --dinovo-mauve: #c18db4;
+  --dinovo-soft-pink: #e2cad8;
+  --dinovo-powder-blue: #87a7d0;
+  --dinovo-slate-blue: #27425d;
+  --dinovo-charcoal-navy: #0e1f2f;
+
+  /* Typography Tokens */
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Supporting Neutral Surface Tokens */
+  --dinovo-white: #ffffff;
+  --dinovo-surface: #f8f9fc;
+  --dinovo-surface-alt: #f2f5f9;
+  --dinovo-border: rgba(39, 66, 93, 0.14);
+  --dinovo-border-strong: rgba(14, 27, 72, 0.24);
+}
