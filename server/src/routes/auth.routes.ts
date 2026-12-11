@@ -10,13 +10,19 @@ import { requireAuth, signSessionToken } from '../middleware/auth.middleware.js'
 
 export const authRouter = Router();
 
-function setSessionCookie(res: import('express').Response, token: string, rememberMe: boolean) {
-  res.cookie('dinovo_token', token, {
+function cookieOptions(rememberMe?: boolean) {
+  return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
-    maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
-  });
+    sameSite: (env.crossOriginCookies ? 'none' : 'lax') as 'none' | 'lax',
+    secure: env.nodeEnv === 'production' || env.crossOriginCookies,
+    ...(rememberMe !== undefined
+      ? { maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000 }
+      : {}),
+  };
+}
+
+function setSessionCookie(res: import('express').Response, token: string, rememberMe: boolean) {
+  res.cookie('dinovo_token', token, cookieOptions(rememberMe));
 }
 
 authRouter.post('/register', async (req, res, next) => {
@@ -67,11 +73,7 @@ authRouter.post('/login', async (req, res, next) => {
 });
 
 authRouter.post('/logout', (_req, res) => {
-  res.clearCookie('dinovo_token', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
-  });
+  res.clearCookie('dinovo_token', cookieOptions());
   res.json({ message: 'Signed out successfully.' });
 });
 

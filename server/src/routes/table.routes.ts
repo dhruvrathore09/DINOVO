@@ -41,7 +41,11 @@ function resolveClientBaseUrl(req: import('express').Request): string {
       // ignore malformed referer
     }
   }
-  return configured[0] || 'http://localhost:5173';
+  const host = req.get('host');
+  if (host && env.nodeEnv === 'production' && (!process.env.CLIENT_URL || configured.includes(host))) {
+    return `${req.protocol}://${host}`;
+  }
+  return configured[0] || (host ? `${req.protocol}://${host}` : 'http://localhost:5173');
 }
 
 tableRouter.get('/tables', async (req, res, next) => {

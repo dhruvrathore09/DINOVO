@@ -1,4 +1,4 @@
-import { apiRequest } from './api';
+import { apiRequest, resolveApiUrl } from './api';
 import type { OrderingMode } from '../types/dashboard';
 
 export interface TableQrRecord {
@@ -25,7 +25,7 @@ export interface TablesListResponse {
 }
 
 async function downloadProtectedFile(path: string, filename: string) {
-  const res = await fetch(path, { credentials: 'include' });
+  const res = await fetch(resolveApiUrl(path), { credentials: 'include' });
   if (!res.ok) {
     throw new Error('Failed to download file.');
   }

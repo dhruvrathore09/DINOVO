@@ -9,6 +9,8 @@
     "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build",
     "build:all": "npm --prefix server run build && npm --prefix client run build",
+    "build:prod": "npm --prefix client ci --include=dev && npm --prefix server ci --include=dev && npm --prefix server run db:generate && npm run build:all",
+    "start:prod": "npm --prefix server run db:deploy && npm --prefix server run start",
     "db:generate": "npm --prefix server run db:generate",
     "db:migrate": "npm --prefix server run db:migrate",
     "test:server": "npm --prefix server test",
