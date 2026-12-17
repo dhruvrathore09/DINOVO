@@ -52,6 +52,7 @@ export interface DashboardOverview {
 }
 
 export interface SessionResponse {
+  token?: string;
   owner: Owner;
   restaurant: Restaurant;
   restaurants: Restaurant[];

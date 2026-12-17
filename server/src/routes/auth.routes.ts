@@ -38,6 +38,7 @@ authRouter.post('/register', async (req, res, next) => {
 
     res.status(201).json({
       message: 'Restaurant account created successfully.',
+      token,
       owner,
       restaurant,
       restaurants: [restaurant],
@@ -63,6 +64,7 @@ authRouter.post('/login', async (req, res, next) => {
 
     res.json({
       message: 'Signed in successfully.',
+      token,
       owner,
       restaurant,
       restaurants,

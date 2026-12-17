@@ -14,6 +14,38 @@ export class ApiError extends Error {
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const TOKEN_STORAGE_KEY = 'dinovo_session_token';
+
+export function getStoredSessionToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || sessionStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredSessionToken(token: string, rememberMe = true): void {
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (rememberMe) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    }
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+}
+
+export function clearStoredSessionToken(): void {
+  try {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function resolveApiUrl(path: string): string {
   if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -27,6 +59,10 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
+  const token = getStoredSessionToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
 
   const response = await fetch(resolveApiUrl(path), {
     ...init,
@@ -36,6 +72,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
+    if (response.status === 401 && path === '/api/auth/me') {
+      clearStoredSessionToken();
+    }
     const fallbackMessage =
       response.status >= 500 && !payload?.error
         ? 'Backend server is not running or PostgreSQL is not connected yet. Configure server/.env and run the backend server.'

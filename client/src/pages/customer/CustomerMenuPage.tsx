@@ -451,172 +451,214 @@ export function CustomerMenuPage() {
 
   return (
     <div className="min-h-screen pb-28" style={{ backgroundColor: '#F7F2E0', color: '#3A3D3A' }}>
+      {/* Top Minimal Brand & Sync Bar */}
       <div
-        className="max-w-2xl mx-auto min-h-screen bg-[#FBF8EC] shadow-[0_0_50px_-20px_rgba(58,61,58,0.18)]"
+        className="sticky top-0 z-20 backdrop-blur-md"
         style={{
-          borderLeft: '1px solid #DAC2B2',
-          borderRight: '1px solid #DAC2B2',
+          backgroundColor: 'rgba(247, 242, 224, 0.94)',
+          borderBottom: '1px solid #DAC2B2',
         }}
       >
-        {/* Online / Offline & Sync Bar */}
-        <div
-          className="px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
-          style={{
-            backgroundColor: showOfflineBanner
-              ? 'rgba(191, 137, 127, 0.2)'
-              : '#F7F2E0',
-            color: '#3A3D3A',
-            borderBottom: '1px solid #DAC2B2',
-          }}
-        >
-          <span className="inline-flex items-center gap-1.5 font-semibold">
-            {showOfflineBanner ? (
-              <>
-                <WifiOff className="h-3.5 w-3.5" style={{ color: '#BF897F' }} />
-                You&apos;re viewing your saved menu.
-              </>
-            ) : (
-              <>
-                <Wifi className="h-3.5 w-3.5" style={{ color: '#707B6D' }} />
-                You&apos;re viewing the latest menu.
-              </>
-            )}
-          </span>
-          <div className="flex items-center gap-2.5 text-[11px]" style={{ color: '#707B6D' }}>
-            {lastSyncedAt && <span>Updated {new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
-            {isOnline && (
-              <button
-                type="button"
-                onClick={() => void loadMenu(true)}
-                className="inline-flex items-center gap-1 font-semibold underline cursor-pointer text-[#3A3D3A]"
-                disabled={syncing}
-              >
-                <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
-                Sync
-              </button>
-            )}
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="font-logo text-[26px] sm:text-[30px] leading-none tracking-[0.06em] text-[#3A3D3A] shrink-0">
+              DINOVO
+            </span>
+            <span className="h-4 w-px bg-[#DAC2B2] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs min-w-0">
+              {showOfflineBanner ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold truncate" style={{ color: '#BF897F' }}>
+                  <WifiOff className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Saved menu</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-medium truncate" style={{ color: '#707B6D' }}>
+                  <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: '#707B6D' }} />
+                  <span className="hidden xs:inline truncate">Latest menu</span>
+                  <Wifi className="h-3.5 w-3.5 xs:hidden shrink-0" />
+                </span>
+              )}
+              {isOnline && (
+                <button
+                  type="button"
+                  onClick={() => void loadMenu(true)}
+                  className="inline-flex items-center gap-1 font-semibold underline cursor-pointer text-[#3A3D3A] shrink-0"
+                  disabled={syncing}
+                >
+                  <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Sync</span>
+                </button>
+              )}
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full cursor-pointer shrink-0 hover:bg-[#DAC2B2]/35"
+            style={{
+              backgroundColor: '#FBF8EC',
+              border: '1px solid #DAC2B2',
+              color: '#3A3D3A',
+            }}
+            aria-label="Open customer menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
 
         {showOfflineBanner && (
           <div
-            className="px-4 py-1.5 text-[11px]"
+            className="px-4 py-1.5 text-[11px] text-center"
             style={{
-              backgroundColor: 'rgba(191, 137, 127, 0.12)',
-              color: '#707B6D',
-              borderBottom: '1px solid #DAC2B2',
+              backgroundColor: 'rgba(191, 137, 127, 0.16)',
+              color: '#3A3D3A',
+              borderTop: '1px solid #DAC2B2',
             }}
           >
-            Availability and prices may have changed since the last synchronization.
+            Viewing cached offline menu{lastSyncedAt ? ` · Last updated ${new Date(lastSyncedAt).toLocaleString()}` : ''}. Availability and prices may have changed.
           </div>
         )}
+      </div>
 
-        {/* Editorial Bistro Header */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 space-y-5 sm:space-y-6">
+        {/* Editorial Hero Header Card with Salmon Arch & Botanical Leaf */}
         <header
-          className={`relative overflow-hidden px-5 pt-6 pb-7 flex items-start justify-between gap-4 ${
+          className={`rounded-3xl bg-[#FBF8EC] p-5 sm:p-7 shadow-[0_14px_34px_-22px_rgba(58,61,58,0.22)] ${
             restaurant.theme?.fontPreference === 'classic'
               ? 'font-serif'
               : restaurant.theme?.fontPreference === 'compact'
               ? 'tracking-tight'
               : ''
           }`}
-          style={{
-            backgroundColor: restaurant.theme?.primaryColor || '#3A3D3A',
-            color: '#F7F2E0',
-            borderBottom: '3px solid #BF897F',
-          }}
+          style={{ border: '1px solid #DAC2B2' }}
         >
-          {/* Soft Tonal Sheen & Delicate Botanical Sprig */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at 92% 18%, rgba(191, 137, 127, 0.24) 0%, rgba(191, 137, 127, 0) 62%)',
-            }}
-            aria-hidden="true"
-          />
-          <svg
-            viewBox="0 0 90 110"
-            className="pointer-events-none absolute right-14 -bottom-3 w-16 h-20 opacity-20"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M18 100C26 66 42 40 66 16" stroke="#DAC2B2" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M46 38C58 34 68 25 65 16C54 18 45 26 46 38Z" fill="#DAC2B2" fillOpacity="0.45" />
-            <path d="M32 62C46 62 56 54 54 44C43 44 33 51 32 62Z" fill="#DAC2B2" fillOpacity="0.35" />
-          </svg>
-
-          <div className="relative z-10 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              {tableSession?.identified && (
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-sm"
-                  style={{
-                    backgroundColor: restaurant.theme?.accentColor || '#BF897F',
-                    color: '#F7F2E0',
-                  }}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F7F2E0]" />
-                  {tableSession.tableName}
-                </span>
-              )}
-              <span
-                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+          <div className="flex items-center gap-4 sm:gap-7">
+            {/* Architectural Soft Sandstone Frame + Salmon Pink Arch + Botanical Sprig */}
+            <div
+              className="relative shrink-0 w-[76px] h-[94px] sm:w-[104px] sm:h-[126px] rounded-t-full p-1.5 flex items-end justify-center"
+              style={{
+                border: '1.5px solid #DAC2B2',
+                backgroundColor: '#F7F2E0',
+              }}
+              aria-hidden="true"
+            >
+              <div
+                className="relative w-full h-full rounded-t-full overflow-hidden flex items-end justify-center"
                 style={{
-                  backgroundColor: 'rgba(247, 242, 224, 0.12)',
-                  color: '#DAC2B2',
-                  border: '1px solid rgba(218, 194, 178, 0.28)',
+                  background: 'linear-gradient(180deg, #CA968C 0%, #BF897F 100%)',
                 }}
               >
-                {isOnlineMode ? 'Online Ordering Mode' : 'Order via Waiter'}
-              </span>
-              {restaurant.averageRating !== null && (
-                <span
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold"
-                  style={{
-                    backgroundColor: 'rgba(247, 242, 224, 0.1)',
-                    color: '#F7F2E0',
-                  }}
-                >
-                  <Star className="h-3.5 w-3.5 fill-[#BF897F] text-[#BF897F]" />
-                  {restaurant.averageRating} ({restaurant.reviewCount})
-                </span>
-              )}
+                <svg viewBox="0 0 80 100" className="w-[78%] h-[86%]" fill="none">
+                  <path
+                    d="M42 96C40 66 36 40 46 16"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeOpacity="0.85"
+                  />
+                  <path
+                    d="M46 16C42 7 49 2 54 6C55 13 50 17 46 16Z"
+                    fill="#707B6D"
+                    fillOpacity="0.45"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.1"
+                  />
+                  <path
+                    d="M41 36C29 33 22 25 25 18C34 19 41 26 41 36Z"
+                    fill="#707B6D"
+                    fillOpacity="0.42"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.1"
+                  />
+                  <path
+                    d="M40 54C52 51 60 44 57 36C48 37 41 44 40 54Z"
+                    fill="#707B6D"
+                    fillOpacity="0.4"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.1"
+                  />
+                  <path
+                    d="M40 70C28 69 20 62 23 54C32 54 39 60 40 70Z"
+                    fill="#707B6D"
+                    fillOpacity="0.35"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.1"
+                  />
+                  <path
+                    d="M41 83C52 82 60 76 57 68C49 68 42 74 41 83Z"
+                    fill="#707B6D"
+                    fillOpacity="0.3"
+                    stroke="#F7F2E0"
+                    strokeWidth="1.1"
+                  />
+                </svg>
+              </div>
             </div>
 
-            <h1 className="font-fraunces text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
-              {restaurant.name}
-            </h1>
-            {restaurant.description && (
-              <p className="text-xs sm:text-sm mt-1.5 leading-relaxed" style={{ color: 'rgba(247, 242, 224, 0.82)' }}>
-                {restaurant.description}
-              </p>
-            )}
-          </div>
+            <div className="min-w-0 flex-1 space-y-2">
+              <div>
+                <h1 className="font-fraunces text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-[#3A3D3A]">
+                  {restaurant.name}
+                </h1>
+                {restaurant.description && (
+                  <p className="font-fraunces italic text-xs sm:text-base mt-1 leading-relaxed" style={{ color: '#707B6D' }}>
+                    {restaurant.description}
+                  </p>
+                )}
+              </div>
 
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="relative z-10 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full cursor-pointer shrink-0 hover:bg-[#F7F2E0]/20"
-            style={{
-              backgroundColor: 'rgba(247, 242, 224, 0.12)',
-              border: '1px solid rgba(218, 194, 178, 0.35)',
-            }}
-            aria-label="Open customer menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {tableSession?.identified && (
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      backgroundColor: '#F7F2E0',
+                      border: '1px solid #DAC2B2',
+                      color: '#3A3D3A',
+                    }}
+                  >
+                    {tableSession.tableName} detected
+                  </span>
+                )}
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+                  style={{
+                    backgroundColor: '#F7F2E0',
+                    border: '1px solid #DAC2B2',
+                    color: '#3A3D3A',
+                  }}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#707B6D' }} />
+                  {isOnlineMode ? 'Online Ordering Mode' : 'Order via Waiter'}
+                </span>
+                {restaurant.averageRating !== null && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      backgroundColor: '#F7F2E0',
+                      border: '1px solid #DAC2B2',
+                      color: '#3A3D3A',
+                    }}
+                  >
+                    <Star className="h-3.5 w-3.5 fill-[#BF897F] text-[#BF897F]" />
+                    {restaurant.averageRating} ({restaurant.reviewCount})
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </header>
 
         {/* Invalid / Revoked Table Token Warning */}
         {tableSession && !tableSession.identified && (
           <div
             role="alert"
-            className="px-4 py-3 text-xs flex items-center gap-2"
+            className="rounded-2xl px-4 py-3 text-xs flex items-center gap-2"
             style={{
-              backgroundColor: 'rgba(191, 137, 127, 0.24)',
-              color: 'var(--dinovo-navy)',
-              borderBottom: '1px solid var(--dinovo-border)',
+              backgroundColor: 'rgba(191, 137, 127, 0.2)',
+              color: '#3A3D3A',
+              border: '1px solid rgba(191, 137, 127, 0.5)',
             }}
           >
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -627,21 +669,21 @@ export function CustomerMenuPage() {
         {/* Confirmed Order Banner */}
         {confirmedOrder && (
           <div
-            className="m-4 rounded-2xl p-4 space-y-2"
+            className="rounded-2xl p-4 space-y-2"
             style={{
-              backgroundColor: 'rgba(112, 123, 109, 0.16)',
+              backgroundColor: 'rgba(112, 123, 109, 0.14)',
               border: '1px solid #707B6D',
-              color: 'var(--dinovo-navy)',
+              color: '#3A3D3A',
             }}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0" />
+                <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: '#707B6D' }} />
                 <div>
                   <p className="text-sm font-bold">
                     Order Confirmed · {confirmedOrder.orderRef}
                   </p>
-                  <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                  <p className="text-xs" style={{ color: '#707B6D' }}>
                     {confirmedOrder.tableName
                       ? `Table: ${confirmedOrder.tableName}`
                       : 'General Menu Order (No table assigned)'}{' '}
@@ -666,230 +708,250 @@ export function CustomerMenuPage() {
           </div>
         )}
 
-        {/* Search & Filters */}
-        <div
-          className="sticky top-0 z-10 bg-[#FBF8EC]/95 backdrop-blur-md px-4 py-3.5 space-y-3"
-          style={{ borderBottom: '1px solid #DAC2B2' }}
-        >
-          <div className="flex items-center gap-2">
+        {/* Search, Veg Toggle, Category Pills & Offers */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1">
               <Search
-                className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2"
+                className="h-4 w-4 absolute left-4 top-1/2 -translate-y-1/2"
                 style={{ color: '#707B6D' }}
               />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search dishes..."
-                className="w-full min-h-[44px] rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none"
+                placeholder="Search dishes, drinks..."
+                className="w-full min-h-[44px] rounded-full pl-11 pr-4 py-2 text-sm focus:outline-none"
                 style={{
-                  backgroundColor: '#F7F2E0',
+                  backgroundColor: '#FBF8EC',
                   border: '1px solid #DAC2B2',
                 }}
               />
             </div>
+
             <button
               type="button"
               onClick={() => setVegOnly((v) => !v)}
-              className="inline-flex items-center justify-center min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer shrink-0"
+              role="switch"
+              aria-checked={vegOnly}
+              className="inline-flex items-center justify-between sm:justify-center gap-2.5 min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
               style={{
-                backgroundColor: vegOnly ? '#707B6D' : '#F7F2E0',
-                color: vegOnly ? '#F7F2E0' : '#3A3D3A',
-                border: vegOnly ? '1px solid #707B6D' : '1px solid #DAC2B2',
+                backgroundColor: '#FBF8EC',
+                color: '#3A3D3A',
+                border: vegOnly ? '1.5px solid #707B6D' : '1px solid #DAC2B2',
               }}
             >
-              Veg Only
+              <span>Veg Only</span>
+              <span
+                className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
+                style={{ backgroundColor: vegOnly ? '#707B6D' : '#DAC2B2' }}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-[#FBF8EC] transition-transform ${
+                    vegOnly ? 'translate-x-4.5' : 'translate-x-1'
+                  }`}
+                />
+              </span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('ALL')}
-              className="shrink-0 min-h-[40px] rounded-full px-4 text-xs font-semibold cursor-pointer"
-              style={{
-                backgroundColor: selectedCategory === 'ALL' ? '#3A3D3A' : '#F7F2E0',
-                color: selectedCategory === 'ALL' ? '#F7F2E0' : '#707B6D',
-                border: selectedCategory === 'ALL' ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
-              }}
-            >
-              All
-            </button>
-            {categories.map((cat) => (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => setSelectedCategory('ALL')}
                 className="shrink-0 min-h-[40px] rounded-full px-4 text-xs font-semibold cursor-pointer"
                 style={{
-                  backgroundColor: selectedCategory === cat.id ? '#3A3D3A' : '#F7F2E0',
-                  color: selectedCategory === cat.id ? '#F7F2E0' : '#707B6D',
-                  border: selectedCategory === cat.id ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
+                  backgroundColor: selectedCategory === 'ALL' ? '#3A3D3A' : '#FBF8EC',
+                  color: selectedCategory === 'ALL' ? '#F7F2E0' : '#707B6D',
+                  border: selectedCategory === 'ALL' ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
                 }}
               >
-                {cat.name}
+                All
               </button>
-            ))}
+              {categories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className="shrink-0 min-h-[40px] rounded-full px-4 text-xs font-semibold cursor-pointer"
+                  style={{
+                    backgroundColor: selectedCategory === cat.id ? '#3A3D3A' : '#FBF8EC',
+                    color: selectedCategory === cat.id ? '#F7F2E0' : '#707B6D',
+                    border: selectedCategory === cat.id ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
+                  }}
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+
+            {data.activeOffers && data.activeOffers.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {data.activeOffers.map((offer) => (
+                  <div
+                    key={offer.id}
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-sm"
+                    style={{
+                      backgroundColor: '#BF897F',
+                      color: '#F7F2E0',
+                    }}
+                  >
+                    {offer.couponCode ? (
+                      <>
+                        <span>Code: {offer.couponCode}</span>
+                        <span className="opacity-75">·</span>
+                        <span>{offer.title}</span>
+                      </>
+                    ) : (
+                      <span>{offer.title}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Active Offers Strip */}
-        {data.activeOffers && data.activeOffers.length > 0 && (
-          <div className="px-4 pt-3 flex gap-2 overflow-x-auto">
-            {data.activeOffers.map((offer) => (
-              <div
-                key={offer.id}
-                className="shrink-0 rounded-xl px-3 py-2 text-xs"
-                style={{
-                  backgroundColor: 'rgba(191, 137, 127, 0.2)',
-                  border: '1px solid var(--dinovo-border)',
-                  color: 'var(--dinovo-navy)',
-                }}
-              >
-                <span className="font-bold">{offer.title}</span>
-                {offer.couponCode && (
-                  <span
-                    className="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold"
-                    style={{ backgroundColor: '#F7F2E0' }}
-                  >
-                    Code: {offer.couponCode}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Menu Items */}
-        <div className="p-4 sm:p-5 space-y-7">
+        {/* Menu Categories & Responsive 2-Column Dish Cards */}
+        <div className="space-y-8 pb-4">
           {filteredCategories.length === 0 ? (
-            <p className="text-center py-10 text-sm" style={{ color: '#707B6D' }}>
-              No menu items available yet.
-            </p>
+            <div
+              className="rounded-3xl bg-[#FBF8EC] py-12 px-6 text-center text-sm"
+              style={{ border: '1px solid #DAC2B2', color: '#707B6D' }}
+            >
+              No menu items match your filter.
+            </div>
           ) : (
             filteredCategories.map((cat) => (
-              <section key={cat.id} className="space-y-3.5">
+              <section key={cat.id} className="space-y-4">
                 <div>
                   <div className="flex items-center gap-3">
-                    <h2 className="font-fraunces text-xl font-semibold text-[#3A3D3A]">
+                    <h2 className="font-fraunces text-xl sm:text-2xl font-semibold text-[#3A3D3A] capitalize">
                       {cat.name}
                     </h2>
-                    <span className="h-px flex-1 bg-[#DAC2B2]/75" aria-hidden="true" />
+                    <span className="h-px flex-1 bg-[#DAC2B2]" aria-hidden="true" />
                   </div>
                   {cat.description && (
-                    <p className="text-xs mt-1" style={{ color: '#707B6D' }}>
+                    <p className="text-xs sm:text-sm mt-1" style={{ color: '#707B6D' }}>
                       {cat.description}
                     </p>
                   )}
                 </div>
 
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {cat.items.map((item) => {
                     const qty = cart[item.id] || 0;
                     return (
                       <div
                         key={item.id}
-                        className={`dinovo-card-hover rounded-3xl p-4 flex items-start justify-between gap-3.5 ${
+                        className={`landing-card-pop rounded-3xl bg-[#FBF8EC] p-4 flex items-stretch gap-3.5 ${
                           !item.isAvailable ? 'opacity-55' : ''
                         }`}
-                        style={{
-                          border: '1px solid #DAC2B2',
-                          backgroundColor: '#F7F2E0',
-                        }}
+                        style={{ border: '1px solid #DAC2B2' }}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="h-3 w-3 rounded-sm border flex items-center justify-center shrink-0"
-                              style={{ borderColor: item.isVeg ? '#707B6D' : '#BF897F' }}
-                            >
-                              <span
-                                className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: item.isVeg ? '#707B6D' : '#BF897F' }}
-                              />
-                            </span>
-                            {item.isRecommended && (
-                              <span
-                                className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
-                                style={{
-                                  backgroundColor: 'rgba(191, 137, 127, 0.24)',
-                                  color: '#3A3D3A',
-                                }}
-                              >
-                                Recommended
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="font-fraunces font-semibold text-base mt-1 text-[#3A3D3A]">
-                            {item.name}
-                          </h3>
-                          {item.description && (
-                            <p className="text-xs mt-1 leading-relaxed" style={{ color: '#707B6D' }}>
-                              {item.description}
-                            </p>
-                          )}
-                          <p className="text-sm font-extrabold mt-2 text-[#3A3D3A]">
-                            ₹{item.price.toFixed(2)}
-                            {!item.isAvailable && (
-                              <span className="ml-2 text-xs font-normal text-[#707B6D]">(Unavailable)</span>
-                            )}
-                          </p>
-                        </div>
-
                         {item.imageUrl && restaurant.theme?.showFoodImages !== false && (
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="h-18 w-18 rounded-2xl object-cover shrink-0"
+                            className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl object-cover shrink-0 self-center"
                             style={{ border: '1px solid #DAC2B2' }}
                           />
                         )}
 
-                        {isOnlineMode && item.isAvailable && (
-                          <div className="shrink-0 self-end">
-                            {qty === 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => adjustCart(item.id, 1)}
-                                className="min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer shadow-sm hover:opacity-90"
-                                style={{
-                                  backgroundColor: '#3A3D3A',
-                                  color: '#F7F2E0',
-                                }}
+                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span
+                                className="h-3.5 w-3.5 rounded-sm border flex items-center justify-center shrink-0"
+                                style={{ borderColor: item.isVeg ? '#707B6D' : '#BF897F' }}
                               >
-                                Add
-                              </button>
-                            ) : (
-                              <div
-                                className="inline-flex items-center gap-2.5 min-h-[40px] rounded-full px-3 py-1.5 shadow-sm"
-                                style={{
-                                  backgroundColor: '#3A3D3A',
-                                  color: '#F7F2E0',
-                                }}
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: item.isVeg ? '#707B6D' : '#BF897F' }}
+                                />
+                              </span>
+                              <h3 className="font-fraunces font-semibold text-base sm:text-[17px] text-[#3A3D3A] leading-snug">
+                                {item.name}
+                              </h3>
+                              {item.isRecommended && (
+                                <span
+                                  className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                  style={{
+                                    backgroundColor: 'rgba(191, 137, 127, 0.22)',
+                                    color: '#3A3D3A',
+                                  }}
+                                >
+                                  Recommended
+                                </span>
+                              )}
+                            </div>
+
+                            {item.description && (
+                              <p
+                                className="text-xs mt-1.5 leading-relaxed line-clamp-2"
+                                style={{ color: '#707B6D' }}
                               >
-                                <button
-                                  type="button"
-                                  onClick={() => adjustCart(item.id, -1)}
-                                  className="cursor-pointer p-1"
-                                  aria-label={`Decrease ${item.name}`}
-                                >
-                                  <Minus className="h-3.5 w-3.5" />
-                                </button>
-                                <span className="text-xs font-bold">{qty}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => adjustCart(item.id, 1)}
-                                  className="cursor-pointer p-1"
-                                  aria-label={`Increase ${item.name}`}
-                                >
-                                  <Plus className="h-3.5 w-3.5" />
-                                </button>
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <p className="text-base font-extrabold text-[#3A3D3A]">
+                              ₹{Number.isInteger(item.price) ? item.price : item.price.toFixed(2)}
+                              {!item.isAvailable && (
+                                <span className="ml-2 text-xs font-normal text-[#707B6D]">
+                                  (Unavailable)
+                                </span>
+                              )}
+                            </p>
+
+                            {isOnlineMode && item.isAvailable && (
+                              <div className="shrink-0">
+                                {qty === 0 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => adjustCart(item.id, 1)}
+                                    className="min-h-[40px] rounded-full px-5 py-1.5 text-xs font-semibold cursor-pointer shadow-sm hover:opacity-90"
+                                    style={{
+                                      backgroundColor: '#3A3D3A',
+                                      color: '#F7F2E0',
+                                    }}
+                                  >
+                                    Add
+                                  </button>
+                                ) : (
+                                  <div
+                                    className="inline-flex items-center gap-2.5 min-h-[40px] rounded-full px-3 py-1.5 shadow-sm"
+                                    style={{
+                                      backgroundColor: '#3A3D3A',
+                                      color: '#F7F2E0',
+                                    }}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => adjustCart(item.id, -1)}
+                                      className="cursor-pointer p-1"
+                                      aria-label={`Decrease ${item.name}`}
+                                    >
+                                      <Minus className="h-3.5 w-3.5" />
+                                    </button>
+                                    <span className="text-xs font-bold">{qty}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => adjustCart(item.id, 1)}
+                                      className="cursor-pointer p-1"
+                                      aria-label={`Increase ${item.name}`}
+                                    >
+                                      <Plus className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
-                        )}
+                        </div>
                       </div>
                     );
                   })}
@@ -900,46 +962,37 @@ export function CustomerMenuPage() {
         </div>
       </div>
 
-      {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-20 p-3 sm:p-4">
+      {/* Floating Bottom Action Pill Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-20 p-3 sm:p-4 pointer-events-none">
         <div
-          className="max-w-2xl mx-auto rounded-3xl px-4 py-3.5 shadow-xl flex items-center justify-between gap-3"
+          className="pointer-events-auto max-w-xl mx-auto rounded-full px-5 py-2.5 shadow-2xl flex items-center justify-between gap-3"
           style={{
             backgroundColor: '#3A3D3A',
             color: '#F7F2E0',
-            border: '1px solid rgba(218, 194, 178, 0.25)',
+            border: '1px solid rgba(218, 194, 178, 0.28)',
           }}
         >
           {!isOnlineMode ? (
             <>
-              <div className="flex items-start gap-2.5 text-xs min-w-0">
-                <Utensils
-                  className="h-4 w-4 shrink-0 mt-0.5"
-                  style={{ color: 'var(--dinovo-powder-blue)' }}
-                />
+              <div className="flex items-center gap-2.5 text-xs min-w-0">
+                <Utensils className="h-4 w-4 shrink-0" style={{ color: '#BF897F' }} />
                 <div className="min-w-0">
                   {isOnline ? (
                     <>
-                      <p className="font-semibold">
+                      <p className="font-semibold truncate">
                         {waiterFeedback ||
                           (tableSession?.identified
-                            ? `Ready to order at ${tableSession.tableName}?`
-                            : 'Ready to order?')}
+                            ? `Ready to order at ${tableSession.tableName}`
+                            : 'Ready to order')}
                       </p>
-                      {waiterError ? (
-                        <p className="text-[11px] mt-0.5" style={{ color: 'var(--dinovo-soft-pink)' }}>
+                      {waiterError && (
+                        <p className="text-[11px] truncate" style={{ color: '#DAC2B2' }}>
                           {waiterError}
-                        </p>
-                      ) : (
-                        <p className="text-[11px] opacity-80">
-                          Browse the menu and call or ask your waiter to place your order.
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="font-semibold">
-                      Please call or ask your waiter to place your order.
-                    </p>
+                    <p className="font-semibold truncate">Ask your waiter to place your order.</p>
                   )}
                 </div>
               </div>
@@ -963,7 +1016,7 @@ export function CustomerMenuPage() {
                     type="button"
                     disabled={callingWaiter}
                     onClick={handleCallWaiter}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-60 hover:brightness-105"
+                    className="inline-flex items-center gap-1.5 min-h-[42px] rounded-full px-5 py-2 text-xs font-bold cursor-pointer disabled:opacity-60 hover:brightness-105"
                     style={{
                       backgroundColor: '#BF897F',
                       color: '#F7F2E0',
@@ -977,23 +1030,24 @@ export function CustomerMenuPage() {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-2.5 text-xs">
-                <ShoppingBag
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: 'var(--dinovo-powder-blue)' }}
-                />
-                <div>
-                  <p className="font-bold">
+              <div className="flex items-center gap-2.5 text-xs min-w-0">
+                <ShoppingBag className="h-4 w-4 shrink-0" style={{ color: '#BF897F' }} />
+                <div className="min-w-0">
+                  <p className="font-bold truncate">
                     {cartSummary.count === 0
                       ? 'Add items to cart'
-                      : `${cartSummary.count} item(s) · ₹${cartSummary.total.toFixed(2)}`}
+                      : `${cartSummary.count} item${cartSummary.count > 1 ? 's' : ''} added · ₹${
+                          Number.isInteger(cartSummary.total)
+                            ? cartSummary.total
+                            : cartSummary.total.toFixed(2)
+                        }`}
                   </p>
-                  <p className="text-[11px] opacity-80">
+                  <p className="text-[11px] opacity-80 truncate">
                     {!isOnline
-                      ? 'Reconnect to the internet to submit your order.'
+                      ? 'Reconnect to submit order'
                       : tableSession?.identified
                       ? `Table: ${tableSession.tableName}`
-                      : 'General menu (no table assigned)'}
+                      : 'General menu'}
                   </p>
                 </div>
               </div>
@@ -1001,13 +1055,13 @@ export function CustomerMenuPage() {
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(true)}
-                  className="min-h-[44px] rounded-full px-5 py-2 text-xs font-bold cursor-pointer shrink-0 hover:brightness-105"
+                  className="min-h-[42px] rounded-full px-5 py-2 text-xs font-bold cursor-pointer shrink-0 hover:brightness-105"
                   style={{
                     backgroundColor: '#BF897F',
                     color: '#F7F2E0',
                   }}
                 >
-                  Review Order
+                  View Order →
                 </button>
               )}
             </>

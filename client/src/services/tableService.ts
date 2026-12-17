@@ -1,4 +1,4 @@
-import { apiRequest, resolveApiUrl } from './api';
+import { apiRequest, getStoredSessionToken, resolveApiUrl } from './api';
 import type { OrderingMode } from '../types/dashboard';
 
 export interface TableQrRecord {
@@ -25,7 +25,12 @@ export interface TablesListResponse {
 }
 
 async function downloadProtectedFile(path: string, filename: string) {
-  const res = await fetch(resolveApiUrl(path), { credentials: 'include' });
+  const headers = new Headers();
+  const token = getStoredSessionToken();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  const res = await fetch(resolveApiUrl(path), { credentials: 'include', headers });
   if (!res.ok) {
     throw new Error('Failed to download file.');
   }
