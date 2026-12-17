@@ -3,7 +3,6 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   BellRing,
-  CheckCircle2,
   Clock,
   Flame,
   Gamepad2,
@@ -25,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { FunZoneModal } from '../../components/customer/FunZoneModal';
+import { OrderConfirmedView } from '../../components/customer/OrderConfirmedView';
 import {
   getCachedRestaurantMenu,
   saveCachedRestaurantMenu,
@@ -66,6 +66,7 @@ export function CustomerMenuPage() {
   // Top-right 4-item Hamburger Drawer & Modals
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<EngagementModal>(null);
+  const [funInitialTab, setFunInitialTab] = useState<'game' | 'camera'>('game');
 
   // Reviews Modal State
   const [reviewsData, setReviewsData] = useState<{
@@ -406,6 +407,10 @@ export function CustomerMenuPage() {
       setAppliedCoupon(null);
       setCouponInput('');
       setCheckoutOpen(false);
+      setLoyaltyMessage('');
+      setLoyaltyError('');
+      void loadLoyalty(activeGuestToken).catch(() => {});
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setOrderError(err instanceof ApiError ? err.message : 'Order could not be placed.');
     } finally {
@@ -450,7 +455,29 @@ export function CustomerMenuPage() {
   const showOfflineBanner = !isOnline || isCachedView;
 
   return (
-    <div className="min-h-screen pb-28" style={{ backgroundColor: '#F7F2E0', color: '#3A3D3A' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#F7F2E0', color: '#3A3D3A' }}>
+      {confirmedOrder ? (
+        <OrderConfirmedView
+          restaurantName={restaurant.name}
+          order={confirmedOrder}
+          loyaltyPortal={loyaltyPortal}
+          onReturnToMenu={() => {
+            setConfirmedOrder(null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenReviews={() => void openReviewsModal()}
+          onOpenLoyalty={() => void openLoyaltyModal()}
+          onOpenGame={() => {
+            setFunInitialTab('game');
+            setActiveModal('fun');
+          }}
+          onOpenFilters={() => {
+            setFunInitialTab('camera');
+            setActiveModal('fun');
+          }}
+        />
+      ) : (
+        <div className="pb-28">
       {/* Top Minimal Brand & Sync Bar */}
       <div
         className="sticky top-0 z-20 backdrop-blur-md"
@@ -663,48 +690,6 @@ export function CustomerMenuPage() {
           >
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{tableSession.reason}</span>
-          </div>
-        )}
-
-        {/* Confirmed Order Banner */}
-        {confirmedOrder && (
-          <div
-            className="rounded-2xl p-4 space-y-2"
-            style={{
-              backgroundColor: 'rgba(112, 123, 109, 0.14)',
-              border: '1px solid #707B6D',
-              color: '#3A3D3A',
-            }}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: '#707B6D' }} />
-                <div>
-                  <p className="text-sm font-bold">
-                    Order Confirmed · {confirmedOrder.orderRef}
-                  </p>
-                  <p className="text-xs" style={{ color: '#707B6D' }}>
-                    {confirmedOrder.tableName
-                      ? `Table: ${confirmedOrder.tableName}`
-                      : 'General Menu Order (No table assigned)'}{' '}
-                    · Total: ₹{confirmedOrder.totalAmount.toFixed(2)}
-                    {confirmedOrder.couponCode ? ` (Coupon ${confirmedOrder.couponCode})` : ''}
-                    {confirmedOrder.taxAmount && confirmedOrder.taxAmount > 0
-                      ? ` incl. ₹${confirmedOrder.taxAmount.toFixed(2)} tax`
-                      : ''}{' '}
-                    · {confirmedOrder.status}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConfirmedOrder(null)}
-                className="p-1 cursor-pointer"
-                aria-label="Dismiss order confirmation"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
           </div>
         )}
 
@@ -1068,6 +1053,8 @@ export function CustomerMenuPage() {
           )}
         </div>
       </div>
+        </div>
+      )}
 
       {/* Exact 4-Option Top-Right Hamburger Drawer */}
       {drawerOpen && (
@@ -1123,6 +1110,7 @@ export function CustomerMenuPage() {
                   type="button"
                   onClick={() => {
                     setDrawerOpen(false);
+                    setFunInitialTab('game');
                     setActiveModal('fun');
                   }}
                   className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-[#F7F2E0] cursor-pointer"
@@ -1479,7 +1467,11 @@ export function CustomerMenuPage() {
 
       {/* 3. Fun Zone Modal */}
       {activeModal === 'fun' && (
-        <FunZoneModal restaurantName={restaurant.name} onClose={() => setActiveModal(null)} />
+        <FunZoneModal
+          restaurantName={restaurant.name}
+          initialTab={funInitialTab}
+          onClose={() => setActiveModal(null)}
+        />
       )}
 
       {/* 4. About Restaurant Modal */}
