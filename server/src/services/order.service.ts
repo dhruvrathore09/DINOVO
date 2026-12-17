@@ -401,11 +401,18 @@ export async function getPublicOrderByRef(slug: string, orderRef: string, db = d
   };
 }
 
-export async function listRestaurantOrders(restaurantId: string, db = defaultPrisma) {
+export async function listRestaurantOrders(
+  restaurantId: string,
+  db = defaultPrisma,
+  since?: Date
+) {
   const orders = await db.order.findMany({
-    where: { restaurantId },
+    where: {
+      restaurantId,
+      ...(since ? { createdAt: { gte: since } } : {}),
+    },
     orderBy: { createdAt: 'desc' },
-    take: 50,
+    take: 100,
     include: { items: true },
   });
 

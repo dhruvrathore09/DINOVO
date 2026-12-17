@@ -6,7 +6,6 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { DashboardOverviewPage } from './pages/dashboard/DashboardOverviewPage';
-import { CategoriesPage } from './pages/dashboard/CategoriesPage';
 import { MenuPage } from './pages/dashboard/MenuPage';
 import { TablesPage } from './pages/dashboard/TablesPage';
 import { CustomersPage } from './pages/dashboard/CustomersPage';
@@ -88,7 +87,7 @@ export function App() {
           >
             <Route index element={<DashboardOverviewPage />} />
             <Route path="menu" element={<MenuPage />} />
-            <Route path="categories" element={<CategoriesPage />} />
+            <Route path="categories" element={<Navigate to="/dashboard/menu" replace />} />
             <Route path="tables" element={<TablesPage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="reviews" element={<ReviewsPage />} />

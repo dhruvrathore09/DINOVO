@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import {
   listRestaurantOrders,
@@ -36,7 +37,11 @@ orderRouter.patch('/waiter-calls/:id', async (req, res, next) => {
 
 orderRouter.get('/orders', async (req, res, next) => {
   try {
-    const orders = await listRestaurantOrders(req.auth!.restaurantId);
+    const rawSince = typeof req.query.since === 'string' ? req.query.since : undefined;
+    const parsedSince = rawSince ? new Date(rawSince) : undefined;
+    const since =
+      parsedSince && !Number.isNaN(parsedSince.getTime()) ? parsedSince : undefined;
+    const orders = await listRestaurantOrders(req.auth!.restaurantId, prisma, since);
     res.json({ orders });
   } catch (err) {
     next(err);

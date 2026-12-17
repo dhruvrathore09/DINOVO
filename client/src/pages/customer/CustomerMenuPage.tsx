@@ -3,6 +3,8 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   BellRing,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Flame,
   Gamepad2,
@@ -38,6 +40,8 @@ import {
   type PublicReviewRecord,
 } from '../../services/publicMenuService';
 
+const CATEGORY_PREVIEW_LIMIT = 8;
+
 type EngagementModal = 'reviews' | 'loyalty' | 'fun' | 'about' | null;
 
 export function CustomerMenuPage() {
@@ -56,6 +60,8 @@ export function CustomerMenuPage() {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [search, setSearch] = useState('');
   const [vegOnly, setVegOnly] = useState(false);
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
   // Guest Token (per restaurant)
   const guestStorageKey = slug ? `dinovo_guest_${slug}` : '';
@@ -798,8 +804,8 @@ export function CustomerMenuPage() {
           </div>
         </div>
 
-        {/* Menu Categories & Responsive 2-Column Dish Cards */}
-        <div className="space-y-8 pb-4">
+        {/* Menu Categories & Compact High-Density Dish Cards */}
+        <div className="space-y-6 pb-4">
           {filteredCategories.length === 0 ? (
             <div
               className="rounded-3xl bg-[#FBF8EC] py-12 px-6 text-center text-sm"
@@ -808,141 +814,199 @@ export function CustomerMenuPage() {
               No menu items match your filter.
             </div>
           ) : (
-            filteredCategories.map((cat) => (
-              <section key={cat.id} className="space-y-4">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="font-fraunces text-xl sm:text-2xl font-semibold text-[#3A3D3A] capitalize">
-                      {cat.name}
-                    </h2>
-                    <span className="h-px flex-1 bg-[#DAC2B2]" aria-hidden="true" />
-                  </div>
-                  {cat.description && (
-                    <p className="text-xs sm:text-sm mt-1" style={{ color: '#707B6D' }}>
-                      {cat.description}
-                    </p>
-                  )}
-                </div>
+            filteredCategories.map((cat) => {
+              const isCollapsed = Boolean(collapsedCategories[cat.id]) && !search.trim();
+              const isExpandedAll =
+                selectedCategory !== 'ALL' ||
+                Boolean(search.trim()) ||
+                Boolean(expandedCategories[cat.id]);
+              const visibleItems = isExpandedAll
+                ? cat.items
+                : cat.items.slice(0, CATEGORY_PREVIEW_LIMIT);
+              const hiddenCount = cat.items.length - visibleItems.length;
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {cat.items.map((item) => {
-                    const qty = cart[item.id] || 0;
-                    return (
-                      <div
-                        key={item.id}
-                        className={`landing-card-pop rounded-3xl bg-[#FBF8EC] p-4 flex items-stretch gap-3.5 ${
-                          !item.isAvailable ? 'opacity-55' : ''
-                        }`}
-                        style={{ border: '1px solid #DAC2B2' }}
+              return (
+                <section key={cat.id} className="space-y-3">
+                  <div>
+                    <div className="flex items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedCategories((prev) => ({
+                            ...prev,
+                            [cat.id]: !prev[cat.id],
+                          }))
+                        }
+                        className="inline-flex items-center gap-1.5 text-left cursor-pointer group"
+                        aria-expanded={!isCollapsed}
                       >
-                        {item.imageUrl && restaurant.theme?.showFoodImages !== false && (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl object-cover shrink-0 self-center"
-                            style={{ border: '1px solid #DAC2B2' }}
-                          />
-                        )}
+                        <span style={{ color: '#707B6D' }}>
+                          {isCollapsed ? (
+                            <ChevronRight className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </span>
+                        <h2 className="font-fraunces text-lg sm:text-xl font-semibold text-[#3A3D3A] capitalize">
+                          {cat.name}
+                        </h2>
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                          style={{
+                            backgroundColor: '#FBF8EC',
+                            border: '1px solid #DAC2B2',
+                            color: '#707B6D',
+                          }}
+                        >
+                          {cat.items.length}
+                        </span>
+                      </button>
+                      <span className="h-px flex-1 bg-[#DAC2B2]" aria-hidden="true" />
+                    </div>
+                    {cat.description && !isCollapsed && (
+                      <p className="text-xs mt-1 pl-5" style={{ color: '#707B6D' }}>
+                        {cat.description}
+                      </p>
+                    )}
+                  </div>
 
-                        <div className="min-w-0 flex-1 flex flex-col justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span
-                                className="h-3.5 w-3.5 rounded-sm border flex items-center justify-center shrink-0"
-                                style={{ borderColor: item.isVeg ? '#707B6D' : '#BF897F' }}
-                              >
-                                <span
-                                  className="h-1.5 w-1.5 rounded-full"
-                                  style={{ backgroundColor: item.isVeg ? '#707B6D' : '#BF897F' }}
-                                />
-                              </span>
-                              <h3 className="font-fraunces font-semibold text-base sm:text-[17px] text-[#3A3D3A] leading-snug">
-                                {item.name}
-                              </h3>
-                              {item.isRecommended && (
-                                <span
-                                  className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                                  style={{
-                                    backgroundColor: 'rgba(191, 137, 127, 0.22)',
-                                    color: '#3A3D3A',
-                                  }}
-                                >
-                                  Recommended
-                                </span>
-                              )}
-                            </div>
-
-                            {item.description && (
-                              <p
-                                className="text-xs mt-1.5 leading-relaxed line-clamp-2"
-                                style={{ color: '#707B6D' }}
-                              >
-                                {item.description}
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="flex items-center justify-between gap-2 pt-1">
-                            <p className="text-base font-extrabold text-[#3A3D3A]">
-                              ₹{Number.isInteger(item.price) ? item.price : item.price.toFixed(2)}
-                              {!item.isAvailable && (
-                                <span className="ml-2 text-xs font-normal text-[#707B6D]">
-                                  (Unavailable)
-                                </span>
-                              )}
-                            </p>
-
-                            {isOnlineMode && item.isAvailable && (
-                              <div className="shrink-0">
-                                {qty === 0 ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => adjustCart(item.id, 1)}
-                                    className="min-h-[40px] rounded-full px-5 py-1.5 text-xs font-semibold cursor-pointer shadow-sm hover:opacity-90"
-                                    style={{
-                                      backgroundColor: '#3A3D3A',
-                                      color: '#F7F2E0',
-                                    }}
+                  {!isCollapsed && (
+                    <>
+                      <div
+                        className="rounded-2xl bg-[#FBF8EC] overflow-hidden divide-y"
+                        style={{
+                          border: '1px solid #DAC2B2',
+                          borderColor: '#DAC2B2',
+                        }}
+                      >
+                        {visibleItems.map((item) => {
+                          const qty = cart[item.id] || 0;
+                          return (
+                            <div
+                              key={item.id}
+                              data-dish-row="true"
+                              className={`px-4 py-3 flex items-center justify-between gap-3 transition-colors hover:bg-[#F7F2E0]/55 ${
+                                !item.isAvailable ? 'opacity-55' : ''
+                              }`}
+                              style={{ borderColor: 'rgba(218, 194, 178, 0.65)' }}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className="h-3.5 w-3.5 rounded-sm border flex items-center justify-center shrink-0"
+                                    style={{ borderColor: item.isVeg ? '#707B6D' : '#BF897F' }}
+                                    title={item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
                                   >
-                                    Add
-                                  </button>
-                                ) : (
-                                  <div
-                                    className="inline-flex items-center gap-2.5 min-h-[40px] rounded-full px-3 py-1.5 shadow-sm"
-                                    style={{
-                                      backgroundColor: '#3A3D3A',
-                                      color: '#F7F2E0',
-                                    }}
-                                  >
-                                    <button
-                                      type="button"
-                                      onClick={() => adjustCart(item.id, -1)}
-                                      className="cursor-pointer p-1"
-                                      aria-label={`Decrease ${item.name}`}
+                                    <span
+                                      className="h-1.5 w-1.5 rounded-full"
+                                      style={{
+                                        backgroundColor: item.isVeg ? '#707B6D' : '#BF897F',
+                                      }}
+                                    />
+                                  </span>
+                                  <h3 className="font-semibold text-sm text-[#3A3D3A] leading-snug truncate">
+                                    {item.name}
+                                  </h3>
+                                  {item.isRecommended && (
+                                    <span
+                                      className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                      style={{
+                                        backgroundColor: 'rgba(191, 137, 127, 0.2)',
+                                        color: '#3A3D3A',
+                                      }}
                                     >
-                                      <Minus className="h-3.5 w-3.5" />
-                                    </button>
-                                    <span className="text-xs font-bold">{qty}</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => adjustCart(item.id, 1)}
-                                      className="cursor-pointer p-1"
-                                      aria-label={`Increase ${item.name}`}
-                                    >
-                                      <Plus className="h-3.5 w-3.5" />
-                                    </button>
+                                      Popular
+                                    </span>
+                                  )}
+                                </div>
+
+                                <p className="text-xs mt-1 font-medium" style={{ color: '#707B6D' }}>
+                                  ₹{item.price.toFixed(2)}
+                                  {item.description ? ` · ${item.description}` : ''}
+                                  {!item.isAvailable ? ' · Unavailable' : ''}
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-3 shrink-0">
+                                {isOnlineMode && item.isAvailable && (
+                                  <div>
+                                    {qty === 0 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => adjustCart(item.id, 1)}
+                                        className="min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold cursor-pointer hover:opacity-90"
+                                        style={{
+                                          backgroundColor: '#3A3D3A',
+                                          color: '#F7F2E0',
+                                        }}
+                                      >
+                                        Add
+                                      </button>
+                                    ) : (
+                                      <div
+                                        className="inline-flex items-center gap-2 min-h-[36px] rounded-full px-2.5 py-1"
+                                        style={{
+                                          backgroundColor: '#3A3D3A',
+                                          color: '#F7F2E0',
+                                        }}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => adjustCart(item.id, -1)}
+                                          className="cursor-pointer p-1"
+                                          aria-label={`Decrease ${item.name}`}
+                                        >
+                                          <Minus className="h-3 w-3" />
+                                        </button>
+                                        <span className="text-xs font-bold">{qty}</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => adjustCart(item.id, 1)}
+                                          className="cursor-pointer p-1"
+                                          aria-label={`Increase ${item.name}`}
+                                        >
+                                          <Plus className="h-3 w-3" />
+                                        </button>
+                                      </div>
+                                    )}
                                   </div>
                                 )}
                               </div>
-                            )}
-                          </div>
-                        </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ))
+
+                      {selectedCategory === 'ALL' &&
+                        !search.trim() &&
+                        cat.items.length > CATEGORY_PREVIEW_LIMIT && (
+                          <div className="pt-1 flex justify-center sm:justify-start">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedCategories((prev) => ({
+                                  ...prev,
+                                  [cat.id]: !prev[cat.id],
+                                }))
+                              }
+                              className="min-h-[36px] rounded-full px-4 py-1 text-xs font-semibold cursor-pointer"
+                              style={{
+                                backgroundColor: '#FBF8EC',
+                                border: '1px solid #DAC2B2',
+                                color: '#3A3D3A',
+                              }}
+                            >
+                              {hiddenCount > 0
+                                ? `Show all ${cat.items.length} in ${cat.name}`
+                                : `Show fewer in ${cat.name}`}
+                            </button>
+                          </div>
+                        )}
+                    </>
+                  )}
+                </section>
+              );
+            })
           )}
         </div>
       </div>

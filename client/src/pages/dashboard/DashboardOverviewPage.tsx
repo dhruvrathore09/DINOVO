@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, Check, Info, RefreshCw, Settings } from 'lucide-react';
+import { BellRing, CalendarDays, Check, Info, RefreshCw, Settings } from 'lucide-react';
 import {
   orderService,
   type DashboardOrderRecord,
@@ -19,10 +19,20 @@ const ORDER_STATUSES: OrderStatusType[] = [
   'CANCELLED',
 ];
 
+const INITIAL_VISIBLE_ORDERS = 3;
+const ORDERS_PAGE_STEP = 5;
+
+function getLocalStartOfToday(): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
 export function DashboardOverviewPage() {
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [waiterCalls, setWaiterCalls] = useState<WaiterCallRecord[]>([]);
   const [orders, setOrders] = useState<DashboardOrderRecord[]>([]);
+  const [visibleOrdersCount, setVisibleOrdersCount] = useState(INITIAL_VISIBLE_ORDERS);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -30,14 +40,18 @@ export function DashboardOverviewPage() {
   const loadAll = async (silent = false) => {
     if (silent) setRefreshing(true);
     try {
+      const startOfToday = getLocalStartOfToday();
       const [ov, callsRes, ordersRes] = await Promise.all([
         restaurantService.getOverview(),
         orderService.listWaiterCalls(),
-        orderService.listOrders(),
+        orderService.listOrders(startOfToday.toISOString()),
       ]);
+      const todayOrders = ordersRes.orders.filter(
+        (o) => new Date(o.createdAt).getTime() >= startOfToday.getTime()
+      );
       setOverview(ov);
       setWaiterCalls(callsRes.waiterCalls);
-      setOrders(ordersRes.orders);
+      setOrders(todayOrders);
       setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard');
@@ -89,13 +103,15 @@ export function DashboardOverviewPage() {
   const maxTrendOrders = Math.max(1, ...dailyTrends.map((d) => d.orders));
   const activeWaiterCalls = waiterCalls.filter((c) => c.status !== 'RESOLVED');
 
+  const today = new Date();
+  const todayWeekday = today.toLocaleDateString('en-US', { weekday: 'long' });
+  const todayDayMonth = today.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+  const todayMonthYear = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
   const cards = [
-    { label: 'Total Orders', metric: metrics.totalOrders },
-    { label: "Today's Orders", metric: metrics.todayOrders },
-    { label: 'Total Revenue', metric: metrics.totalRevenue },
-    { label: "Today's Revenue", metric: metrics.todayRevenue },
-    { label: 'Total Customers', metric: metrics.totalCustomers },
     { label: 'Active Tables', metric: metrics.activeTables },
+    { label: "Today's Revenue", metric: metrics.todayRevenue },
+    { label: "Today's Orders", metric: metrics.todayOrders },
   ];
 
   return (
@@ -157,28 +173,72 @@ export function DashboardOverviewPage() {
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* KPI Cards (4 boxes: Today's Date, Active Tables, Today's Revenue, Today's Orders) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          className="dinovo-card-hover relative overflow-hidden rounded-xl p-5 flex flex-col justify-between"
+          style={{
+            background:
+              'linear-gradient(135deg, #FBF8EC 0%, rgba(218, 194, 178, 0.34) 100%)',
+            border: '1px solid var(--dinovo-border-strong)',
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--dinovo-slate-blue)' }}
+            >
+              Today&apos;s Date
+            </span>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{
+                backgroundColor: 'rgba(191, 137, 127, 0.22)',
+                color: 'var(--dinovo-navy)',
+              }}
+            >
+              <CalendarDays className="h-3 w-3" style={{ color: '#BF897F' }} />
+              {todayWeekday}
+            </span>
+          </div>
+          <div className="mt-3">
+            <p
+              className="font-display text-2xl font-bold leading-tight"
+              style={{ color: 'var(--dinovo-navy)' }}
+            >
+              {todayDayMonth}
+            </p>
+            <p className="mt-1 text-xs font-medium" style={{ color: '#707B6D' }}>
+              {todayMonthYear}
+            </p>
+          </div>
+        </div>
+
         {cards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl bg-[#FBF8EC] p-5"
+            className="dinovo-card-hover rounded-xl bg-[#FBF8EC] p-5 flex flex-col justify-between"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
-            <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
+            <p
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--dinovo-slate-blue)' }}
+            >
               {card.label}
             </p>
-            <p
-              className={`mt-2 font-bold ${card.metric.available ? 'text-2xl' : 'text-base'}`}
-              style={{ color: 'var(--dinovo-navy)' }}
-            >
-              {card.metric.available ? card.metric.value : card.metric.displayText}
-            </p>
-            {card.metric.reason && (
-              <p className="mt-1 text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                {card.metric.reason}
+            <div className="mt-3">
+              <p
+                className={`font-bold ${card.metric.available ? 'text-2xl' : 'text-base'}`}
+                style={{ color: 'var(--dinovo-navy)' }}
+              >
+                {card.metric.available ? card.metric.value : card.metric.displayText}
               </p>
-            )}
+              {card.metric.reason && (
+                <p className="mt-1 text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                  {card.metric.reason}
+                </p>
+              )}
+            </div>
           </div>
         ))}
       </div>
@@ -247,23 +307,35 @@ export function DashboardOverviewPage() {
         </div>
       )}
 
-      {/* Live Online Orders Queue (Mode B) */}
+      {/* Live Online Orders Queue (Mode B — Today Only, Resets Daily) */}
       {(restaurant.orderingMode === 'ONLINE' || orders.length > 0) && (
         <div
           className="rounded-xl bg-[#FBF8EC] p-5 space-y-3"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
-          <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-            Digital Orders ({orders.length})
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+              Today&apos;s Digital Orders ({orders.length})
+            </h2>
+            <span
+              className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+              style={{
+                backgroundColor: 'rgba(112, 123, 109, 0.14)',
+                color: '#707B6D',
+              }}
+            >
+              Resets daily · {new Date().toLocaleDateString()}
+            </span>
+          </div>
 
           {orders.length === 0 ? (
             <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-              No digital orders placed yet. Orders placed in Online Ordering mode appear here.
+              No digital orders placed today yet. Orders placed today in Online Ordering mode appear
+              here.
             </p>
           ) : (
             <div className="space-y-3">
-              {orders.map((order) => (
+              {orders.slice(0, visibleOrdersCount).map((order) => (
                 <div
                   key={order.id}
                   className="rounded-xl p-4 space-y-2"
@@ -305,6 +377,36 @@ export function DashboardOverviewPage() {
                   </ul>
                 </div>
               ))}
+
+              {orders.length > INITIAL_VISIBLE_ORDERS && (
+                <div className="pt-1 flex flex-wrap items-center gap-2">
+                  {visibleOrdersCount < orders.length && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleOrdersCount((c) => Math.min(orders.length, c + ORDERS_PAGE_STEP))
+                      }
+                      className="min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90"
+                      style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                    >
+                      Show More ({orders.length - visibleOrdersCount} more)
+                    </button>
+                  )}
+                  {visibleOrdersCount > INITIAL_VISIBLE_ORDERS && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleOrdersCount(INITIAL_VISIBLE_ORDERS)}
+                      className="min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{
+                        border: '1px solid var(--dinovo-border-strong)',
+                        color: 'var(--dinovo-navy)',
+                      }}
+                    >
+                      Show Less
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

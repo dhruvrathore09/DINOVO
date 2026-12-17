@@ -4,7 +4,6 @@ import {
   BarChart3,
   BookOpen,
   LayoutDashboard,
-  Layers,
   LogOut,
   Menu,
   MessageSquare,
@@ -19,8 +18,7 @@ import { useAuth } from '../context/AuthContext';
 
 const SIDEBAR_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/dashboard/menu', label: 'Menu Management', icon: BookOpen },
-  { to: '/dashboard/categories', label: 'Category Management', icon: Layers },
+  { to: '/dashboard/menu', label: 'Menu & Categories', icon: BookOpen },
   { to: '/dashboard/tables', label: 'Table Management', icon: QrCode },
   { to: '/dashboard/customers', label: 'Customer Management', icon: Users },
   { to: '/dashboard/reviews', label: 'Reviews & Feedback', icon: MessageSquare },

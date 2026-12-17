@@ -51,8 +51,9 @@ export const orderService = {
       }
     );
   },
-  listOrders() {
-    return apiRequest<{ orders: DashboardOrderRecord[] }>('/api/dashboard/orders');
+  listOrders(since?: string) {
+    const query = since ? `?since=${encodeURIComponent(since)}` : '';
+    return apiRequest<{ orders: DashboardOrderRecord[] }>(`/api/dashboard/orders${query}`);
   },
   updateOrderStatus(id: string, status: OrderStatusType) {
     return apiRequest<{ message: string; order: DashboardOrderRecord }>(

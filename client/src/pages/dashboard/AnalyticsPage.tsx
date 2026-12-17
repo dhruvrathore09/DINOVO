@@ -6,10 +6,13 @@ import {
   type AiSummaryResponse,
   type AnalyticsResponse,
 } from '../../services/analyticsService';
+import { restaurantService } from '../../services/restaurantService';
+import type { DashboardOverview, OverviewMetric } from '../../types/dashboard';
 
 export function AnalyticsPage() {
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
+  const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -20,8 +23,12 @@ export function AnalyticsPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await analyticsService.getAnalytics(selectedDays);
+      const [res, ov] = await Promise.all([
+        analyticsService.getAnalytics(selectedDays),
+        restaurantService.getOverview().catch(() => null),
+      ]);
       setData(res);
+      setOverview(ov);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load analytics.');
     } finally {
@@ -160,6 +167,86 @@ export function AnalyticsPage() {
           )}
         </div>
       )}
+
+      {/* Overall Restaurant Totals (Moved from Overview) */}
+      {(() => {
+        const lifetimeCards: Array<{ label: string; metric: OverviewMetric }> = [
+          {
+            label: 'Total Orders',
+            metric:
+              overview?.metrics.totalOrders ??
+              (data.orderAnalytics.available
+                ? {
+                    value: data.orderAnalytics.totalOrders,
+                    displayText: String(data.orderAnalytics.totalOrders),
+                    available: true,
+                  }
+                : {
+                    value: null,
+                    displayText: 'Unavailable in manual mode',
+                    available: false,
+                    reason: data.orderAnalytics.reason,
+                  }),
+          },
+          {
+            label: 'Total Revenue',
+            metric:
+              overview?.metrics.totalRevenue ??
+              (data.orderAnalytics.available
+                ? {
+                    value: `₹${data.orderAnalytics.totalRevenue.toFixed(2)}`,
+                    displayText: `₹${data.orderAnalytics.totalRevenue.toFixed(2)}`,
+                    available: true,
+                  }
+                : {
+                    value: null,
+                    displayText: 'Unavailable in manual mode',
+                    available: false,
+                    reason: data.orderAnalytics.reason,
+                  }),
+          },
+          {
+            label: 'Total Customers',
+            metric: overview?.metrics.totalCustomers ?? {
+              value: data.engagementInsights.totalCustomers,
+              displayText: String(data.engagementInsights.totalCustomers),
+              available: true,
+            },
+          },
+        ];
+
+        return (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {lifetimeCards.map((card) => (
+              <div
+                key={card.label}
+                className="dinovo-card-hover rounded-xl bg-[#FBF8EC] p-5 flex flex-col justify-between"
+                style={{ border: '1px solid var(--dinovo-border)' }}
+              >
+                <p
+                  className="text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--dinovo-slate-blue)' }}
+                >
+                  {card.label}
+                </p>
+                <div className="mt-3">
+                  <p
+                    className={`font-bold ${card.metric.available ? 'text-2xl' : 'text-base'}`}
+                    style={{ color: 'var(--dinovo-navy)' }}
+                  >
+                    {card.metric.available ? card.metric.value : card.metric.displayText}
+                  </p>
+                  {card.metric.reason && (
+                    <p className="mt-1 text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      {card.metric.reason}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Honest Ordering Mode Boundary Notice */}
       {!data.orderAnalytics.available && (
