@@ -1,107 +1,134 @@
 import {
-  Award,
   BarChart3,
   BookOpen,
-  LayoutDashboard,
-  MessageSquare,
+  MessageSquareHeart,
   QrCode,
-  ShoppingBag,
-  UserCog,
-  Users,
+  SlidersHorizontal,
   WifiOff,
-  type LucideIcon,
 } from 'lucide-react';
-import { FEATURES_LIST } from '../../data/landingData';
 
-const ICON_MAP: Record<string, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  menu: BookOpen,
-  'qr-tables': QrCode,
-  'offline-menu': WifiOff,
-  'manual-ordering': Users,
-  'online-ordering': ShoppingBag,
-  loyalty: Award,
-  reviews: MessageSquare,
-  'ai-analytics': BarChart3,
-  staff: UserCog,
-};
+const FEATURES = [
+  {
+    icon: BookOpen,
+    tag: 'Menu Control',
+    title: 'Smart QR Menus',
+    description:
+      'Publish dishes, prices, dietary tags, and availability updates from one dashboard without reprinting paper menus.',
+  },
+  {
+    icon: SlidersHorizontal,
+    tag: 'Flexible Modes',
+    title: 'Manual or Online Ordering',
+    description:
+      'Keep personal waiter ordering for traditional dining rooms or switch to digital cart ordering anytime.',
+  },
+  {
+    icon: QrCode,
+    tag: 'Table Identity',
+    title: 'Unique Table QR Codes',
+    description:
+      'Generate one dedicated QR stand per table so every guest scan automatically recognizes where they are seated.',
+  },
+  {
+    icon: WifiOff,
+    tag: 'Offline Cache',
+    title: 'Reliable Menu Access',
+    description:
+      'Guests can reopen a previously loaded menu on their phone even if dining-room connectivity drops.',
+  },
+  {
+    icon: MessageSquareHeart,
+    tag: 'Engagement',
+    title: 'Reviews & Guest Loyalty',
+    description:
+      'Invite direct table feedback and configure simple visit rewards without requiring guests to install an app.',
+  },
+  {
+    icon: BarChart3,
+    tag: 'Insights',
+    title: 'AI-Powered Insights',
+    description:
+      'Surface practical menu and service observations grounded in your restaurant’s recorded activity.',
+  },
+];
 
 export function FeaturesSection() {
   return (
     <section
       id="features"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8"
+      className="py-16 sm:py-22 px-4 sm:px-6 lg:px-8"
       style={{
-        backgroundColor: 'var(--dinovo-surface)',
-        borderTop: '1px solid var(--dinovo-border)',
-        borderBottom: '1px solid var(--dinovo-border)',
+        backgroundColor: '#FBF8EC',
+        borderTop: '1px solid #DAC2B2',
+        borderBottom: '1px solid #DAC2B2',
       }}
     >
       <div className="max-w-7xl mx-auto">
         <div className="max-w-2xl mx-auto text-center space-y-3">
           <span
-            className="inline-block rounded-full px-3 py-1 text-xs font-semibold"
+            className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
             style={{
-              backgroundColor: 'rgba(226, 202, 216, 0.48)',
-              color: 'var(--dinovo-navy)',
+              backgroundColor: 'rgba(191, 137, 127, 0.2)',
+              color: '#3A3D3A',
+              border: '1px solid rgba(191, 137, 127, 0.4)',
             }}
           >
-            Platform Capabilities
+            Features
           </span>
-          <h2
-            className="text-3xl sm:text-4xl font-extrabold tracking-tight"
-            style={{ color: 'var(--dinovo-navy)' }}
-          >
-            Powerful Features. Simpler Restaurant Management.
+          <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold text-[#3A3D3A]">
+            Thoughtful Tools for{' '}
+            <span className="italic font-normal" style={{ color: '#707B6D' }}>
+              Every Table.
+            </span>
           </h2>
-          <p className="text-sm sm:text-base" style={{ color: 'var(--dinovo-slate-blue)' }}>
-            Everything designed to work together—whether you run a traditional café with waiter
-            service or a high-volume digital ordering restaurant.
+          <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#707B6D' }}>
+            Placeholder overview of core Dinovo capabilities designed for cafés, family
+            restaurants, and modern dining spaces.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
-          {FEATURES_LIST.map((feature, index) => {
-            const Icon = ICON_MAP[feature.id] || LayoutDashboard;
-            const usePinkTint = index % 2 === 1;
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {FEATURES.map((item, idx) => {
+            const Icon = item.icon;
+            const useSalmon = idx % 2 === 1;
             return (
               <article
-                key={feature.id}
-                className="dinovo-card-hover rounded-2xl bg-white p-5 flex flex-col justify-between"
-                style={{ border: '1px solid var(--dinovo-border)' }}
+                key={item.title}
+                className="landing-card-pop rounded-3xl p-6 flex flex-col justify-between"
+                style={{
+                  backgroundColor: '#F7F2E0',
+                  border: '1px solid #DAC2B2',
+                }}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center justify-between gap-3 mb-4">
                     <span
-                      className="h-10 w-10 rounded-xl flex items-center justify-center"
+                      className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
                       style={{
-                        backgroundColor: usePinkTint
-                          ? 'rgba(226, 202, 216, 0.48)'
-                          : 'rgba(135, 167, 208, 0.24)',
-                        color: 'var(--dinovo-navy)',
+                        backgroundColor: useSalmon
+                          ? 'rgba(191, 137, 127, 0.22)'
+                          : 'rgba(112, 123, 109, 0.16)',
+                        color: '#3A3D3A',
                       }}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
                     <span
-                      className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold"
                       style={{
-                        backgroundColor: 'var(--dinovo-surface-alt)',
-                        color: 'var(--dinovo-slate-blue)',
+                        backgroundColor: 'rgba(218, 194, 178, 0.45)',
+                        color: '#3A3D3A',
                       }}
                     >
-                      {feature.tag}
+                      {item.tag}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold leading-snug" style={{ color: 'var(--dinovo-navy)' }}>
-                    {feature.title}
+                  <h3 className="font-fraunces text-xl font-semibold text-[#3A3D3A]">
+                    {item.title}
                   </h3>
-                  <p
-                    className="mt-2 text-xs sm:text-sm leading-relaxed"
-                    style={{ color: 'var(--dinovo-slate-blue)' }}
-                  >
-                    {feature.description}
+                  <p className="mt-2 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
+                    {item.description}
                   </p>
                 </div>
               </article>

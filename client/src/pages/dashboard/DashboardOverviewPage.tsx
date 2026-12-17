@@ -64,10 +64,10 @@ export function DashboardOverviewPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-20 rounded-xl bg-slate-200/60 animate-pulse" />
+        <div className="h-20 rounded-xl bg-[#DAC2B2]/45 animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-24 rounded-xl bg-slate-200/60 animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-[#DAC2B2]/45 animate-pulse" />
           ))}
         </div>
       </div>
@@ -77,7 +77,7 @@ export function DashboardOverviewPage() {
   if (error || !overview) {
     return (
       <div
-        className="rounded-xl bg-white p-6 text-sm"
+        className="rounded-xl bg-[#FBF8EC] p-6 text-sm"
         style={{ border: '1px solid var(--dinovo-border)', color: 'var(--dinovo-navy)' }}
       >
         {error || 'Dashboard overview unavailable.'}
@@ -117,7 +117,7 @@ export function DashboardOverviewPage() {
             type="button"
             disabled={refreshing}
             onClick={() => void loadAll(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold bg-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold bg-[#FBF8EC] cursor-pointer"
             style={{ border: '1px solid var(--dinovo-border-strong)', color: 'var(--dinovo-navy)' }}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -128,7 +128,7 @@ export function DashboardOverviewPage() {
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             style={{
               backgroundColor: 'var(--dinovo-navy)',
-              color: '#FFFFFF',
+              color: '#F7F2E0',
             }}
           >
             <Settings className="h-3.5 w-3.5" />
@@ -141,8 +141,8 @@ export function DashboardOverviewPage() {
         <div
           className="rounded-xl p-4 flex items-start gap-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.35)',
-            border: '1px solid rgba(193, 141, 180, 0.5)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -162,7 +162,7 @@ export function DashboardOverviewPage() {
         {cards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl bg-white p-5"
+            className="rounded-xl bg-[#FBF8EC] p-5"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
             <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
@@ -186,7 +186,7 @@ export function DashboardOverviewPage() {
       {/* Live Waiter Calls (Mode A) */}
       {(restaurant.orderingMode === 'MANUAL' || activeWaiterCalls.length > 0) && (
         <div
-          className="rounded-xl bg-white p-5 space-y-3"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-3"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center justify-between">
@@ -234,7 +234,7 @@ export function DashboardOverviewPage() {
                       type="button"
                       onClick={() => void handleWaiterAction(call.id, 'RESOLVED')}
                       className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                     >
                       <Check className="h-3 w-3" />
                       Resolve
@@ -250,7 +250,7 @@ export function DashboardOverviewPage() {
       {/* Live Online Orders Queue (Mode B) */}
       {(restaurant.orderingMode === 'ONLINE' || orders.length > 0) && (
         <div
-          className="rounded-xl bg-white p-5 space-y-3"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-3"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -285,7 +285,7 @@ export function DashboardOverviewPage() {
                       onChange={(e) =>
                         void handleOrderStatusChange(order.id, e.target.value as OrderStatusType)
                       }
-                      className="rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold"
+                      className="rounded-lg bg-[#FBF8EC] px-2.5 py-1.5 text-xs font-semibold"
                       style={{ border: '1px solid var(--dinovo-border-strong)' }}
                     >
                       {ORDER_STATUSES.map((s) => (
@@ -313,7 +313,7 @@ export function DashboardOverviewPage() {
       {/* Recent Activity, Popular Items & Trends */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div
-          className="rounded-xl bg-white p-5"
+          className="rounded-xl bg-[#FBF8EC] p-5"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -333,7 +333,7 @@ export function DashboardOverviewPage() {
         </div>
 
         <div
-          className="rounded-xl bg-white p-5"
+          className="rounded-xl bg-[#FBF8EC] p-5"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -356,7 +356,7 @@ export function DashboardOverviewPage() {
         </div>
 
         <div
-          className="rounded-xl bg-white p-5"
+          className="rounded-xl bg-[#FBF8EC] p-5"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center justify-between gap-2">

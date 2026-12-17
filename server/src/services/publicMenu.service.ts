@@ -152,8 +152,8 @@ export async function getPublicMenuBySlug(
       reviewCount: reviewAgg._count.rating,
       theme: {
         themePreset: settings?.themePreset ?? 'dinovo-navy',
-        primaryColor: settings?.primaryColor ?? '#0E1B48',
-        accentColor: settings?.accentColor ?? '#87A7D0',
+        primaryColor: settings?.primaryColor ?? '#3A3D3A',
+        accentColor: settings?.accentColor ?? '#BF897F',
         fontPreference: settings?.fontPreference ?? 'modern',
         showFoodImages: settings?.showFoodImages ?? true,
       },

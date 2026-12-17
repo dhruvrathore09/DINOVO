@@ -106,7 +106,7 @@ export function CategoriesPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -119,8 +119,8 @@ export function CategoriesPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -130,7 +130,7 @@ export function CategoriesPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl bg-white p-5 space-y-4"
+        className="rounded-xl bg-[#FBF8EC] p-5 space-y-4"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -197,7 +197,7 @@ export function CategoriesPage() {
               type="submit"
               disabled={saving}
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
-              style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+              style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
             >
               <Plus className="h-3.5 w-3.5" />
               {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Add Category'}
@@ -207,7 +207,7 @@ export function CategoriesPage() {
       </form>
 
       <div
-        className="rounded-xl bg-white overflow-hidden"
+        className="rounded-xl bg-[#FBF8EC] overflow-hidden"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         {loading ? (
@@ -234,8 +234,8 @@ export function CategoriesPage() {
                       className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                       style={{
                         backgroundColor: cat.isActive
-                          ? 'rgba(135, 167, 208, 0.25)'
-                          : 'rgba(226, 202, 216, 0.45)',
+                          ? 'rgba(112, 123, 109, 0.18)'
+                          : 'rgba(191, 137, 127, 0.22)',
                         color: 'var(--dinovo-navy)',
                       }}
                     >
@@ -263,7 +263,7 @@ export function CategoriesPage() {
                     onClick={() => handleDelete(cat)}
                     className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
-                      backgroundColor: 'rgba(226, 202, 216, 0.4)',
+                      backgroundColor: 'rgba(191, 137, 127, 0.22)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >

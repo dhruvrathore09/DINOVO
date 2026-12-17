@@ -30,11 +30,11 @@ function openPrintWindow(restaurantName: string, title: string, url: string, con
       <head>
         <title>${restaurantName} — ${title}</title>
         <style>
-          body { font-family: system-ui, sans-serif; text-align: center; padding: 36px 24px; color: #0E1B48; }
-          .card { border: 2px solid #0E1B48; border-radius: 16px; padding: 28px; display: inline-block; }
+          body { font-family: system-ui, sans-serif; text-align: center; padding: 36px 24px; color: #3A3D3A; }
+          .card { border: 2px solid #3A3D3A; border-radius: 16px; padding: 28px; display: inline-block; }
           h1 { margin: 0 0 6px; font-size: 22px; }
-          h2 { margin: 0 0 20px; font-size: 16px; color: #27425D; }
-          p { margin: 16px 0 0; font-size: 12px; color: #27425D; word-break: break-all; max-width: 320px; }
+          h2 { margin: 0 0 20px; font-size: 16px; color: #707B6D; }
+          p { margin: 16px 0 0; font-size: 12px; color: #707B6D; word-break: break-all; max-width: 320px; }
         </style>
       </head>
       <body>
@@ -68,6 +68,8 @@ export function TablesPage() {
   const [savingEdit, setSavingEdit] = useState(false);
 
   const load = async () => {
+    setLoading(true);
+    setError('');
     try {
       const res = await tableService.listTables();
       setData(res);
@@ -190,11 +192,34 @@ export function TablesPage() {
     setFeedback(`Copied link for ${label}.`);
   };
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <p className="text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>
         Loading Table &amp; QR Management...
       </p>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl bg-[#FBF8EC] p-6 space-y-3"
+        style={{ border: '1px solid var(--dinovo-border)', color: 'var(--dinovo-navy)' }}
+      >
+        <p className="text-sm font-semibold">
+          {error || 'Unable to load Table & QR Management.'}
+        </p>
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer"
+          style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Retry
+        </button>
+      </div>
     );
   }
 
@@ -221,7 +246,7 @@ export function TablesPage() {
           className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50 self-start sm:self-auto"
           style={{
             backgroundColor: 'var(--dinovo-navy)',
-            color: '#FFFFFF',
+            color: '#F7F2E0',
           }}
         >
           <FileDown className="h-4 w-4" />
@@ -233,7 +258,7 @@ export function TablesPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -246,8 +271,8 @@ export function TablesPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -258,7 +283,7 @@ export function TablesPage() {
       {/* Add New Table */}
       <form
         onSubmit={handleCreate}
-        className="rounded-xl bg-white p-5 flex flex-col sm:flex-row sm:items-end gap-4"
+        className="rounded-xl bg-[#FBF8EC] p-5 flex flex-col sm:flex-row sm:items-end gap-4"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <div className="flex-1">
@@ -289,7 +314,7 @@ export function TablesPage() {
           type="submit"
           disabled={creating}
           className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-          style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+          style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
         >
           <Plus className="h-4 w-4" />
           {creating ? 'Generating QR...' : 'Add Table + Generate QR'}
@@ -300,7 +325,7 @@ export function TablesPage() {
       {editingTable && (
         <form
           onSubmit={handleSaveEdit}
-          className="rounded-xl bg-white p-5 space-y-4"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '2px solid var(--dinovo-navy)' }}
         >
           <div className="flex items-center justify-between">
@@ -344,7 +369,7 @@ export function TablesPage() {
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value as 'AVAILABLE' | 'OCCUPIED')}
-                className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                 style={{ border: '1px solid var(--dinovo-border-strong)' }}
               >
                 <option value="AVAILABLE">AVAILABLE</option>
@@ -356,7 +381,7 @@ export function TablesPage() {
             type="submit"
             disabled={savingEdit}
             className="rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             {savingEdit ? 'Saving...' : 'Save Table Changes'}
           </button>
@@ -365,16 +390,16 @@ export function TablesPage() {
 
       {/* Optional General Restaurant QR */}
       <div
-        className="rounded-xl bg-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-5"
+        className="rounded-xl bg-[#FBF8EC] p-5 flex flex-col md:flex-row md:items-center justify-between gap-5"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <div className="flex items-start gap-4">
           <div
             id="general-qr-svg"
-            className="p-2.5 rounded-xl bg-white shrink-0"
+            className="p-2.5 rounded-xl bg-[#FBF8EC] shrink-0"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
-            <QRCodeSVG value={restaurant.generalQrUrl} size={96} fgColor="#0E1B48" />
+            <QRCodeSVG value={restaurant.generalQrUrl} size={96} fgColor="#3A3D3A" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -385,8 +410,8 @@ export function TablesPage() {
                 className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                 style={{
                   backgroundColor: restaurant.generalQrEnabled
-                    ? 'rgba(135, 167, 208, 0.25)'
-                    : 'rgba(226, 202, 216, 0.45)',
+                    ? 'rgba(112, 123, 109, 0.18)'
+                    : 'rgba(191, 137, 127, 0.22)',
                   color: 'var(--dinovo-navy)',
                 }}
               >
@@ -462,7 +487,7 @@ export function TablesPage() {
       {/* Table QR List */}
       {tables.length === 0 ? (
         <div
-          className="rounded-xl bg-white p-6 text-sm"
+          className="rounded-xl bg-[#FBF8EC] p-6 text-sm"
           style={{ border: '1px solid var(--dinovo-border)', color: 'var(--dinovo-slate-blue)' }}
         >
           No tables created yet. Add your first table above to generate its unique QR code.
@@ -474,7 +499,7 @@ export function TablesPage() {
             return (
               <div
                 key={table.id}
-                className={`rounded-xl bg-white p-5 flex flex-col justify-between gap-4 ${
+                className={`rounded-xl bg-[#FBF8EC] p-5 flex flex-col justify-between gap-4 ${
                   !table.isActive ? 'opacity-65' : ''
                 }`}
                 style={{ border: '1px solid var(--dinovo-border)' }}
@@ -482,7 +507,7 @@ export function TablesPage() {
                 <div className="flex items-start gap-4">
                   <div
                     id={svgContainerId}
-                    className="p-2.5 rounded-xl bg-white shrink-0 flex items-center justify-center"
+                    className="p-2.5 rounded-xl bg-[#FBF8EC] shrink-0 flex items-center justify-center"
                     style={{
                       border: '1px solid var(--dinovo-border)',
                       width: 108,
@@ -490,7 +515,7 @@ export function TablesPage() {
                     }}
                   >
                     {table.qrUrl && table.qrStatus === 'ACTIVE' ? (
-                      <QRCodeSVG value={table.qrUrl} size={88} fgColor="#0E1B48" />
+                      <QRCodeSVG value={table.qrUrl} size={88} fgColor="#3A3D3A" />
                     ) : (
                       <span className="text-[11px] font-semibold text-center" style={{ color: 'var(--dinovo-slate-blue)' }}>
                         QR Inactive
@@ -508,8 +533,8 @@ export function TablesPage() {
                         style={{
                           backgroundColor:
                             table.qrStatus === 'ACTIVE'
-                              ? 'rgba(135, 167, 208, 0.25)'
-                              : 'rgba(226, 202, 216, 0.5)',
+                              ? 'rgba(112, 123, 109, 0.18)'
+                              : 'rgba(191, 137, 127, 0.22)',
                           color: 'var(--dinovo-navy)',
                         }}
                       >
@@ -597,7 +622,7 @@ export function TablesPage() {
                       onClick={() => handleDeactivate(table)}
                       className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
                       style={{
-                        backgroundColor: 'rgba(226, 202, 216, 0.45)',
+                        backgroundColor: 'rgba(191, 137, 127, 0.22)',
                         color: 'var(--dinovo-navy)',
                       }}
                     >

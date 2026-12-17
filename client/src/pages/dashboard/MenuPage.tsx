@@ -166,7 +166,7 @@ export function MenuPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -179,8 +179,8 @@ export function MenuPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -190,7 +190,7 @@ export function MenuPage() {
 
       {!loading && categories.length === 0 ? (
         <div
-          className="rounded-xl bg-white p-6 text-sm"
+          className="rounded-xl bg-[#FBF8EC] p-6 text-sm"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <p className="font-semibold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -203,7 +203,7 @@ export function MenuPage() {
           <Link
             to="/dashboard/categories"
             className="mt-4 inline-block rounded-xl px-4 py-2 text-xs font-semibold"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             Go to Category Management
           </Link>
@@ -211,7 +211,7 @@ export function MenuPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl bg-white p-5 space-y-4"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -225,7 +225,7 @@ export function MenuPage() {
                 required
                 value={form.categoryId}
                 onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                 style={{ border: '1px solid var(--dinovo-border-strong)' }}
               >
                 {categories.map((c) => (
@@ -331,7 +331,7 @@ export function MenuPage() {
                 type="submit"
                 disabled={saving}
                 className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 <Plus className="h-3.5 w-3.5" />
                 {saving ? 'Saving...' : editingId ? 'Save Dish' : 'Add Dish'}
@@ -353,14 +353,14 @@ export function MenuPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search menu items..."
-            className="w-full rounded-xl bg-white pl-9 pr-3 py-2 text-sm"
+            className="w-full rounded-xl bg-[#FBF8EC] pl-9 pr-3 py-2 text-sm"
             style={{ border: '1px solid var(--dinovo-border)' }}
           />
         </div>
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="rounded-xl bg-white px-3 py-2 text-sm"
+          className="rounded-xl bg-[#FBF8EC] px-3 py-2 text-sm"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <option value="ALL">All Categories</option>
@@ -374,7 +374,7 @@ export function MenuPage() {
 
       {/* Items List */}
       <div
-        className="rounded-xl bg-white overflow-hidden"
+        className="rounded-xl bg-[#FBF8EC] overflow-hidden"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         {loading ? (
@@ -397,13 +397,13 @@ export function MenuPage() {
                     <span
                       className="h-3 w-3 rounded-sm border flex items-center justify-center shrink-0"
                       style={{
-                        borderColor: item.isVeg ? '#15803d' : '#b91c1c',
+                        borderColor: item.isVeg ? '#707B6D' : '#BF897F',
                       }}
                       title={item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
                     >
                       <span
                         className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: item.isVeg ? '#15803d' : '#b91c1c' }}
+                        style={{ backgroundColor: item.isVeg ? '#707B6D' : '#BF897F' }}
                       />
                     </span>
                     <span className="font-bold text-sm" style={{ color: 'var(--dinovo-navy)' }}>
@@ -422,7 +422,7 @@ export function MenuPage() {
                       <span
                         className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                         style={{
-                          backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                          backgroundColor: 'rgba(191, 137, 127, 0.22)',
                           color: 'var(--dinovo-navy)',
                         }}
                       >
@@ -442,8 +442,8 @@ export function MenuPage() {
                     className="rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
                       backgroundColor: item.isAvailable
-                        ? 'rgba(135, 167, 208, 0.25)'
-                        : 'rgba(226, 202, 216, 0.55)',
+                        ? 'rgba(112, 123, 109, 0.18)'
+                        : 'rgba(191, 137, 127, 0.22)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >
@@ -463,7 +463,7 @@ export function MenuPage() {
                     onClick={() => handleDelete(item)}
                     className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     style={{
-                      backgroundColor: 'rgba(226, 202, 216, 0.4)',
+                      backgroundColor: 'rgba(191, 137, 127, 0.22)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >

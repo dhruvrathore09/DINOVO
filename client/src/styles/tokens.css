@@ -1,20 +1,29 @@
 :root {
-  /* Official Dinovo Six-Colour Palette */
-  --dinovo-navy: #0e1b48;
-  --dinovo-mauve: #c18db4;
-  --dinovo-soft-pink: #e2cad8;
-  --dinovo-powder-blue: #87a7d0;
-  --dinovo-slate-blue: #27425d;
-  --dinovo-charcoal-navy: #0e1f2f;
+  /* Unified Dinovo Editorial Five-Colour Palette */
+  --dinovo-pearl: #f7f2e0;
+  --dinovo-pearl-card: #fbf8ec;
+  --dinovo-pewter: #3a3d3a;
+  --dinovo-salmon: #bf897f;
+  --dinovo-olive: #707b6d;
+  --dinovo-sandstone: #dac2b2;
+
+  /* Mapped Theme Tokens Across All Pages */
+  --dinovo-navy: #3a3d3a;
+  --dinovo-mauve: #bf897f;
+  --dinovo-soft-pink: #dac2b2;
+  --dinovo-powder-blue: #bf897f;
+  --dinovo-slate-blue: #707b6d;
+  --dinovo-charcoal-navy: #3a3d3a;
 
   /* Typography Tokens */
-  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-logo: "Instrument Serif", Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Supporting Neutral Surface Tokens */
-  --dinovo-white: #ffffff;
-  --dinovo-surface: #f8f9fc;
-  --dinovo-surface-alt: #f2f5f9;
-  --dinovo-border: rgba(39, 66, 93, 0.14);
-  --dinovo-border-strong: rgba(14, 27, 72, 0.24);
+  /* Warm Pearl & Sandstone Surface Tokens */
+  --dinovo-white: #fbf8ec;
+  --dinovo-surface: #f7f2e0;
+  --dinovo-surface-alt: #efe7cf;
+  --dinovo-border: rgba(218, 194, 178, 0.85);
+  --dinovo-border-strong: rgba(58, 61, 58, 0.28);
 }

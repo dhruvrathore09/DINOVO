@@ -4,8 +4,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    color: var(--dinovo-navy);
-    background-color: var(--dinovo-white);
+    color: var(--dinovo-pewter);
+    background-color: var(--dinovo-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -13,8 +13,8 @@
 
   body {
     overflow-x: hidden;
-    background-color: var(--dinovo-white);
-    color: var(--dinovo-navy);
+    background-color: var(--dinovo-surface);
+    color: var(--dinovo-pewter);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -24,7 +24,24 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
+  }
+
+  .font-logo {
+    font-family: var(--font-logo);
+    letter-spacing: 0.05em;
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--dinovo-white);
+    color: var(--dinovo-pewter);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(112, 123, 109, 0.72);
   }
 
   button,
@@ -47,5 +64,162 @@
 
 .dinovo-card-hover:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 30px -16px rgba(14, 27, 72, 0.22);
+  border-color: #bf897f !important;
+  box-shadow: 0 14px 30px -16px rgba(58, 61, 58, 0.24);
+}
+
+/* Editorial Landing Theme Palette & Typography */
+.dinovo-landing {
+  --landing-pearl: #f7f2e0;
+  --landing-pearl-elevated: #fbf8ec;
+  --landing-pewter: #3a3d3a;
+  --landing-salmon: #bf897f;
+  --landing-olive: #707b6d;
+  --landing-sandstone: #dac2b2;
+  --font-logo: "Instrument Serif", Georgia, serif;
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  background-color: var(--landing-pearl);
+  color: var(--landing-pewter);
+  font-family: var(--font-body);
+}
+
+.dinovo-landing h1,
+.dinovo-landing h2,
+.dinovo-landing h3,
+.dinovo-landing h4,
+.dinovo-landing .font-fraunces {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+.dinovo-landing .font-logo {
+  font-family: var(--font-logo);
+  letter-spacing: 0.04em;
+}
+
+.dinovo-landing .font-manrope {
+  font-family: var(--font-body);
+}
+
+/* Anchor scroll offset for sticky header */
+.dinovo-landing section[id] {
+  scroll-margin-top: 76px;
+}
+
+/* 3D Hero Stage Animations */
+@keyframes dinovoFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 12px);
+  }
+  50% {
+    transform: translate3d(0, -7px, 12px);
+  }
+}
+
+@keyframes dinovoFloatPhone {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 44px) rotateY(-8deg) rotateX(2deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 48px) rotateY(-7deg) rotateX(3deg);
+  }
+}
+
+@keyframes dinovoFloatStand {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 38px) rotateY(9deg) rotateX(3deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 42px) rotateY(8deg) rotateX(4deg);
+  }
+}
+
+.hero-float-laptop {
+  animation: dinovoFloatSlow 6s ease-in-out infinite;
+}
+
+.hero-float-phone {
+  animation: dinovoFloatPhone 5.4s ease-in-out infinite;
+}
+
+.hero-float-stand {
+  animation: dinovoFloatStand 6.6s ease-in-out infinite;
+}
+
+/* Smooth Spring 3D Device Pop-on-Hover */
+.device-pop {
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 380ms ease;
+  transform-style: preserve-3d;
+}
+
+.group:hover .device-pop-laptop {
+  transform: translate3d(0, -10px, 28px) scale(1.035);
+}
+
+.group:hover .device-pop-phone {
+  transform: translate3d(0, -14px, 34px) rotateY(6deg) scale(1.06);
+}
+
+.group:hover .device-pop-stand {
+  transform: translate3d(0, -12px, 30px) rotateY(-5deg) scale(1.07);
+}
+
+.hero-item-pop {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.hero-item-pop:hover {
+  transform: translateX(3px) translateY(-1px) scale(1.02);
+  border-color: #bf897f !important;
+  box-shadow: 0 6px 14px -6px rgba(58, 61, 58, 0.22);
+}
+
+.landing-card-pop {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 280ms ease;
+}
+
+.landing-card-pop:hover {
+  transform: translateY(-5px);
+  border-color: #bf897f !important;
+  box-shadow: 0 18px 34px -18px rgba(58, 61, 58, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-float-laptop,
+  .hero-float-phone,
+  .hero-float-stand {
+    animation: none !important;
+  }
+
+  .group:hover .device-pop-laptop,
+  .group:hover .device-pop-phone,
+  .group:hover .device-pop-stand,
+  .hero-item-pop:hover,
+  .landing-card-pop:hover {
+    transform: none !important;
+  }
+
+  .dinovo-landing *,
+  .dinovo-landing *::before,
+  .dinovo-landing *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

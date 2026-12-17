@@ -44,7 +44,7 @@ export function DashboardLayout() {
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-30 lg:hidden"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.4)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.45)' }}
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -54,13 +54,13 @@ export function DashboardLayout() {
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
         style={{
-          backgroundColor: 'var(--dinovo-charcoal-navy)',
-          color: '#FFFFFF',
+          backgroundColor: '#3A3D3A',
+          color: '#F7F2E0',
         }}
       >
         <div
           className="h-16 px-4 flex items-center justify-between"
-          style={{ borderBottom: '1px solid rgba(135, 167, 208, 0.16)' }}
+          style={{ borderBottom: '1px solid rgba(218, 194, 178, 0.22)' }}
         >
           <Link to="/dashboard">
             <DinovoLogo variant="light" size="sm" />
@@ -68,7 +68,7 @@ export function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-white/75 hover:text-white cursor-pointer"
+            className="lg:hidden p-1.5 rounded-lg text-[#F7F2E0]/75 hover:text-[#F7F2E0] cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -86,8 +86,8 @@ export function DashboardLayout() {
                 onClick={() => setSidebarOpen(false)}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition"
                 style={({ isActive }) => ({
-                  backgroundColor: isActive ? 'var(--dinovo-powder-blue)' : 'transparent',
-                  color: isActive ? 'var(--dinovo-navy)' : 'rgba(255, 255, 255, 0.78)',
+                  backgroundColor: isActive ? '#BF897F' : 'transparent',
+                  color: isActive ? '#F7F2E0' : 'rgba(247, 242, 224, 0.82)',
                   fontWeight: isActive ? 700 : 500,
                 })}
               >
@@ -100,25 +100,25 @@ export function DashboardLayout() {
 
         <div
           className="p-4 space-y-3"
-          style={{ borderTop: '1px solid rgba(135, 167, 208, 0.16)' }}
+          style={{ borderTop: '1px solid rgba(218, 194, 178, 0.22)' }}
         >
           <div
             className="rounded-xl p-3"
-            style={{ backgroundColor: 'rgba(255, 255, 255, 0.06)' }}
+            style={{ backgroundColor: 'rgba(247, 242, 224, 0.08)' }}
           >
-            <p className="text-[11px]" style={{ color: 'var(--dinovo-powder-blue)' }}>
+            <p className="text-[11px]" style={{ color: '#DAC2B2' }}>
               Signed in owner
             </p>
-            <p className="text-sm font-semibold truncate mt-0.5">{owner?.name}</p>
-            <p className="text-xs truncate opacity-75">{owner?.email}</p>
+            <p className="text-sm font-semibold truncate mt-0.5 text-[#F7F2E0]">{owner?.name}</p>
+            <p className="text-xs truncate opacity-75 text-[#F7F2E0]">{owner?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-white/10"
+            className="w-full flex items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-[#F7F2E0]/10"
             style={{
-              border: '1px solid rgba(135, 167, 208, 0.25)',
-              color: '#FFFFFF',
+              border: '1px solid rgba(218, 194, 178, 0.35)',
+              color: '#F7F2E0',
             }}
           >
             <LogOut className="h-3.5 w-3.5" />
@@ -129,7 +129,7 @@ export function DashboardLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <header
-          className="h-16 bg-white px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20"
+          className="h-16 bg-[#FBF8EC] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20"
           style={{ borderBottom: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center gap-3 min-w-0">
@@ -149,8 +149,8 @@ export function DashboardLayout() {
               <span
                 className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
                 style={{
-                  backgroundColor: 'rgba(226, 202, 216, 0.45)',
-                  color: 'var(--dinovo-navy)',
+                  backgroundColor: 'rgba(191, 137, 127, 0.22)',
+                  color: '#3A3D3A',
                 }}
               >
                 {restaurant?.orderingMode === 'MANUAL'

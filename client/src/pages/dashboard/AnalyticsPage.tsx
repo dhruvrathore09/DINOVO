@@ -48,10 +48,10 @@ export function AnalyticsPage() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-16 rounded-xl bg-slate-200/60 animate-pulse" />
+        <div className="h-16 rounded-xl bg-[#DAC2B2]/45 animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-32 rounded-xl bg-slate-200/60 animate-pulse" />
+            <div key={i} className="h-32 rounded-xl bg-[#DAC2B2]/45 animate-pulse" />
           ))}
         </div>
       </div>
@@ -62,7 +62,7 @@ export function AnalyticsPage() {
     return (
       <div
         role="alert"
-        className="rounded-xl bg-white p-6 text-sm"
+        className="rounded-xl bg-[#FBF8EC] p-6 text-sm"
         style={{ border: '1px solid var(--dinovo-border)', color: 'var(--dinovo-navy)' }}
       >
         {error || 'Analytics unavailable.'}
@@ -92,7 +92,7 @@ export function AnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-xl p-1 bg-white" style={{ border: '1px solid var(--dinovo-border)' }}>
+          <div className="flex gap-1 rounded-xl p-1 bg-[#FBF8EC]" style={{ border: '1px solid var(--dinovo-border)' }}>
             {([7, 30, 90] as const).map((d) => (
               <button
                 key={d}
@@ -104,7 +104,7 @@ export function AnalyticsPage() {
                 className="rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 style={{
                   backgroundColor: days === d ? 'var(--dinovo-navy)' : 'transparent',
-                  color: days === d ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+                  color: days === d ? '#F7F2E0' : 'var(--dinovo-slate-blue)',
                 }}
               >
                 {d}d
@@ -117,7 +117,7 @@ export function AnalyticsPage() {
             disabled={aiLoading}
             onClick={handleGenerateAi}
             className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-60"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             <Sparkles className="h-3.5 w-3.5" />
             {aiLoading ? 'Analyzing...' : 'Generate AI Summary'}
@@ -128,7 +128,7 @@ export function AnalyticsPage() {
       {/* AI Summary Panel */}
       {aiBrief && (
         <div
-          className="rounded-xl bg-white p-5 space-y-3"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-3"
           style={{ border: '2px solid var(--dinovo-powder-blue)' }}
         >
           <div className="flex items-center justify-between gap-2">
@@ -141,7 +141,7 @@ export function AnalyticsPage() {
             <span
               className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
               style={{
-                backgroundColor: 'rgba(135, 167, 208, 0.25)',
+                backgroundColor: 'rgba(112, 123, 109, 0.18)',
                 color: 'var(--dinovo-navy)',
               }}
             >
@@ -166,8 +166,8 @@ export function AnalyticsPage() {
         <div
           className="rounded-xl p-4 flex items-start gap-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.38)',
-            border: '1px solid rgba(193, 141, 180, 0.65)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -187,7 +187,7 @@ export function AnalyticsPage() {
         {data.insights.map((insight) => (
           <div
             key={insight.id}
-            className="rounded-xl bg-white p-4 space-y-1.5"
+            className="rounded-xl bg-[#FBF8EC] p-4 space-y-1.5"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
             <div className="flex items-center justify-between gap-2">
@@ -196,11 +196,11 @@ export function AnalyticsPage() {
                 style={{
                   backgroundColor:
                     insight.severity === 'positive'
-                      ? 'rgba(21, 128, 61, 0.12)'
+                      ? 'rgba(112, 123, 109, 0.16)'
                       : insight.severity === 'attention'
-                      ? 'rgba(226, 202, 216, 0.6)'
-                      : 'rgba(135, 167, 208, 0.2)',
-                  color: insight.severity === 'positive' ? '#15803d' : 'var(--dinovo-navy)',
+                      ? 'rgba(191, 137, 127, 0.22)'
+                      : 'rgba(112, 123, 109, 0.16)',
+                  color: insight.severity === 'positive' ? '#707B6D' : 'var(--dinovo-navy)',
                 }}
               >
                 {insight.category.replace('_', ' ')}
@@ -220,7 +220,7 @@ export function AnalyticsPage() {
       {data.orderAnalytics.available && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-white p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
               <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
                 Valid Orders ({days}d)
               </p>
@@ -231,7 +231,7 @@ export function AnalyticsPage() {
                 Prev {days}d: {data.orderAnalytics.previousPeriodOrders}
               </p>
             </div>
-            <div className="rounded-xl bg-white p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
               <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
                 Revenue ({days}d)
               </p>
@@ -246,7 +246,7 @@ export function AnalyticsPage() {
                     }% vs prior ${days}d`}
               </p>
             </div>
-            <div className="rounded-xl bg-white p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
               <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
                 Average Order Value
               </p>
@@ -254,7 +254,7 @@ export function AnalyticsPage() {
                 ₹{data.orderAnalytics.averageOrderValue.toFixed(2)}
               </p>
             </div>
-            <div className="rounded-xl bg-white p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-4" style={{ border: '1px solid var(--dinovo-border)' }}>
               <p className="text-xs font-medium" style={{ color: 'var(--dinovo-slate-blue)' }}>
                 Repeat Visitors
               </p>
@@ -266,7 +266,7 @@ export function AnalyticsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Daily Order Trend Chart */}
-            <div className="rounded-xl bg-white p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4" style={{ color: 'var(--dinovo-navy)' }} />
                 <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -305,7 +305,7 @@ export function AnalyticsPage() {
             </div>
 
             {/* Peak Hours Histogram */}
-            <div className="rounded-xl bg-white p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" style={{ color: 'var(--dinovo-navy)' }} />
                 <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -345,7 +345,7 @@ export function AnalyticsPage() {
 
           {/* Best Sellers, Least Sellers, Popular Categories & Combos */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="rounded-xl bg-white p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
               <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Best-Selling Items
               </h3>
@@ -369,7 +369,7 @@ export function AnalyticsPage() {
               )}
             </div>
 
-            <div className="rounded-xl bg-white p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
               <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Least-Ordered Menu Items
               </h3>
@@ -391,7 +391,7 @@ export function AnalyticsPage() {
               )}
             </div>
 
-            <div className="rounded-xl bg-white p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-2.5" style={{ border: '1px solid var(--dinovo-border)' }}>
               <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Frequent Dish Pairings
               </h3>
@@ -418,7 +418,7 @@ export function AnalyticsPage() {
 
       {/* Always-Available Menu Composition & Customer Feedback Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl bg-white p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
+        <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
           <div className="flex items-center gap-2">
             <Utensils className="h-4 w-4" style={{ color: 'var(--dinovo-navy)' }} />
             <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -454,7 +454,7 @@ export function AnalyticsPage() {
           )}
         </div>
 
-        <div className="rounded-xl bg-white p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
+        <div className="rounded-xl bg-[#FBF8EC] p-5 space-y-3" style={{ border: '1px solid var(--dinovo-border)' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="h-4 w-4" style={{ color: 'var(--dinovo-navy)' }} />

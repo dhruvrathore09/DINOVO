@@ -29,14 +29,14 @@ export function PlaceholderModal({ context, onClose, onExploreDemo }: Placeholde
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)', backdropFilter: 'blur(4px)' }}
+      style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)', backdropFilter: 'blur(4px)' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="placeholder-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-2xl"
+        className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 sm:p-7 shadow-2xl"
         style={{ border: '1px solid var(--dinovo-border)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -45,7 +45,7 @@ export function PlaceholderModal({ context, onClose, onExploreDemo }: Placeholde
             <span
               className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0"
               style={{
-                backgroundColor: 'rgba(226, 202, 216, 0.45)',
+                backgroundColor: 'rgba(191, 137, 127, 0.22)',
                 color: 'var(--dinovo-navy)',
               }}
             >
@@ -71,7 +71,7 @@ export function PlaceholderModal({ context, onClose, onExploreDemo }: Placeholde
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg cursor-pointer hover:bg-slate-100"
+            className="p-1.5 rounded-lg cursor-pointer hover:bg-[#DAC2B2]/35"
             style={{ color: 'var(--dinovo-slate-blue)' }}
             aria-label="Close dialog"
           >
@@ -90,7 +90,7 @@ export function PlaceholderModal({ context, onClose, onExploreDemo }: Placeholde
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
+            className="rounded-full px-5 py-2 text-xs font-semibold cursor-pointer"
             style={{
               border: '1px solid var(--dinovo-border-strong)',
               color: 'var(--dinovo-navy)',
@@ -104,10 +104,10 @@ export function PlaceholderModal({ context, onClose, onExploreDemo }: Placeholde
               onClose();
               onExploreDemo();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold cursor-pointer"
             style={{
-              backgroundColor: 'var(--dinovo-navy)',
-              color: 'var(--dinovo-white)',
+              backgroundColor: '#3A3D3A',
+              color: '#F7F2E0',
             }}
           >
             Explore Interactive Demo

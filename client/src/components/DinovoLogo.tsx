@@ -6,20 +6,19 @@ interface DinovoLogoProps {
 export function DinovoLogo({ variant = 'dark', size = 'md' }: DinovoLogoProps) {
   const isLight = variant === 'light';
   const iconDims = size === 'sm' ? 'h-9 w-[44px]' : 'h-11 w-[52px]';
-  const textSize = size === 'sm' ? 'text-lg' : 'text-[22px]';
+  const textSize = size === 'sm' ? 'text-[22px]' : 'text-[28px]';
 
-  const dFill = isLight ? '#FFFFFF' : '#0E1B48';
-  const accentStroke = isLight ? '#0E1F2F' : '#0E1B48';
+  const dFill = isLight ? '#F7F2E0' : '#3A3D3A';
+  const accentStroke = isLight ? '#3A3D3A' : '#3A3D3A';
 
   return (
-    <span className="inline-flex items-center gap-1.5 select-none">
+    <span className="inline-flex items-center gap-2 select-none">
       <svg
         viewBox="8 7 110 89"
         className={`${iconDims} shrink-0 block -translate-y-0.5`}
         fill="none"
         aria-hidden="true"
       >
-        {/* Upper D-body with centered 4-prong fork cutout, hugging closely above the swoop */}
         <path
           fillRule="evenodd"
           clipRule="evenodd"
@@ -27,25 +26,22 @@ export function DinovoLogo({ variant = 'dark', size = 'md' }: DinovoLogoProps) {
           fill={dFill}
         />
 
-        {/* Lower-right D-curve hugging closely beneath the orbital swoop */}
         <path
           d="M31 92C56 92 84.5 81.5 97.5 63C100.2 59.2 101 54.2 100.2 49.2C79 66.5 52.5 80.5 31 92Z"
           fill={dFill}
         />
 
-        {/* Dusty Mauve Orbital Swoop with tight uniform separation */}
         <path
           d="M22 79C10.5 85 8 90.8 14.5 92.4C31.5 96.2 71.5 76.2 97 54.8C109 44.6 111 36.2 99.5 36.2C96.8 36.2 95.8 37.4 98 38.3C104 40.8 102 46.8 91.2 54.5C67 71.8 32 86.2 19.5 84.8C15 84.3 17.5 82 22 79Z"
-          fill="#C18DB4"
+          fill="#BF897F"
           stroke={accentStroke}
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
 
-        {/* Dusty Mauve 4-Point Sparkle Star */}
         <path
           d="M104 9L107.2 18.6L116.8 21.8L107.2 25L104 34.6L100.8 25L91.2 21.8L100.8 18.6L104 9Z"
-          fill="#C18DB4"
+          fill={isLight ? '#DAC2B2' : '#707B6D'}
           stroke={accentStroke}
           strokeWidth="1.5"
           strokeLinejoin="round"
@@ -53,8 +49,8 @@ export function DinovoLogo({ variant = 'dark', size = 'md' }: DinovoLogoProps) {
       </svg>
 
       <span
-        className={`${textSize} font-display font-extrabold tracking-[0.05em] leading-none`}
-        style={{ color: isLight ? 'var(--dinovo-white)' : 'var(--dinovo-navy)' }}
+        className={`${textSize} font-logo tracking-[0.06em] leading-none`}
+        style={{ color: isLight ? '#F7F2E0' : '#3A3D3A' }}
       >
         DINOVO
       </span>

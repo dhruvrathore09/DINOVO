@@ -50,9 +50,15 @@ function mapTableView(
 ): TableQrView {
   const activeToken = table.isActive ? table.qrTokens.find((t) => t.isActive) : undefined;
   let qrUrl: string | null = null;
+  let qrReadable = false;
   if (activeToken) {
-    const raw = decryptQrToken(activeToken.encryptedToken, encryptionKey);
-    qrUrl = buildTableMenuUrl(clientBaseUrl, restaurantSlug, raw);
+    try {
+      const raw = decryptQrToken(activeToken.encryptedToken, encryptionKey);
+      qrUrl = buildTableMenuUrl(clientBaseUrl, restaurantSlug, raw);
+      qrReadable = true;
+    } catch (err) {
+      console.warn(`[Dinovo] Unable to decrypt QR token for table ${table.id}:`, err);
+    }
   }
 
   return {
@@ -62,7 +68,7 @@ function mapTableView(
     status: table.status,
     isActive: table.isActive,
     createdAt: table.createdAt,
-    qrStatus: activeToken ? 'ACTIVE' : 'INACTIVE',
+    qrStatus: qrReadable ? 'ACTIVE' : 'INACTIVE',
     qrCreatedAt: activeToken?.createdAt ?? table.qrTokens[0]?.createdAt ?? null,
     qrUrl,
   };
@@ -298,8 +304,8 @@ export async function renderQrPngBuffer(url: string): Promise<Buffer> {
     width: 600,
     margin: 2,
     color: {
-      dark: '#0E1B48',
-      light: '#FFFFFF',
+      dark: '#3A3D3A',
+      light: '#FBF8EC',
     },
   });
 }
@@ -317,7 +323,7 @@ export async function renderQrPdfSheet(
     doc.on('error', reject);
   });
 
-  doc.fontSize(20).fillColor('#0E1B48').text(`${restaurantName} — Dinovo QR Codes`, {
+  doc.fontSize(20).fillColor('#3A3D3A').text(`${restaurantName} — Dinovo QR Codes`, {
     align: 'center',
   });
   doc.moveDown(0.3);
@@ -349,7 +355,7 @@ export async function renderQrPdfSheet(
 
     doc
       .fontSize(13)
-      .fillColor('#0E1B48')
+      .fillColor('#3A3D3A')
       .text(entry.label, x + 12, y + 156, { width: cardWidth - 24, align: 'center' });
     doc
       .fontSize(9)

@@ -9,34 +9,34 @@ export function DishThumbnail({ dishKey, alt, size = 'md' }: DishThumbnailProps)
 
   const variantMap: Record<string, { bg: string; accent: string; ring: string }> = {
     'paneer-tikka': {
-      bg: 'rgba(226, 202, 216, 0.55)',
-      accent: '#C18DB4',
-      ring: '#0E1B48',
+      bg: 'rgba(191, 137, 127, 0.24)',
+      accent: '#BF897F',
+      ring: '#3A3D3A',
     },
     'crispy-corn': {
-      bg: 'rgba(135, 167, 208, 0.28)',
-      accent: '#87A7D0',
-      ring: '#27425D',
+      bg: 'rgba(218, 194, 178, 0.45)',
+      accent: '#707B6D',
+      ring: '#3A3D3A',
     },
     'butter-chicken': {
-      bg: 'rgba(193, 141, 180, 0.25)',
-      accent: '#27425D',
-      ring: '#0E1B48',
+      bg: 'rgba(191, 137, 127, 0.22)',
+      accent: '#BF897F',
+      ring: '#3A3D3A',
     },
     'dal-makhani': {
-      bg: 'rgba(14, 27, 72, 0.1)',
-      accent: '#0E1B48',
-      ring: '#87A7D0',
+      bg: 'rgba(112, 123, 109, 0.16)',
+      accent: '#3A3D3A',
+      ring: '#707B6D',
     },
     'garlic-naan': {
-      bg: 'rgba(226, 202, 216, 0.4)',
-      accent: '#87A7D0',
-      ring: '#27425D',
+      bg: 'rgba(218, 194, 178, 0.4)',
+      accent: '#BF897F',
+      ring: '#3A3D3A',
     },
     'masala-chai': {
-      bg: 'rgba(135, 167, 208, 0.25)',
-      accent: '#C18DB4',
-      ring: '#0E1B48',
+      bg: 'rgba(112, 123, 109, 0.18)',
+      accent: '#BF897F',
+      ring: '#3A3D3A',
     },
   };
 
@@ -47,13 +47,13 @@ export function DishThumbnail({ dishKey, alt, size = 'md' }: DishThumbnailProps)
       className={`${dims} shrink-0 flex items-center justify-center overflow-hidden`}
       style={{
         backgroundColor: theme.bg,
-        border: '1px solid rgba(14, 27, 72, 0.1)',
+        border: '1px solid rgba(218, 194, 178, 0.85)',
       }}
       role="img"
       aria-label={alt}
     >
       <svg viewBox="0 0 48 48" className="h-9 w-9" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke={theme.ring} strokeWidth="2" />
+        <circle cx="24" cy="24" r="16" fill="#FBF8EC" stroke={theme.ring} strokeWidth="2" />
         <circle cx="24" cy="24" r="11" fill={theme.accent} fillOpacity="0.28" />
         {dishKey === 'masala-chai' ? (
           <>
@@ -64,8 +64,8 @@ export function DishThumbnail({ dishKey, alt, size = 'md' }: DishThumbnailProps)
         ) : dishKey === 'garlic-naan' ? (
           <>
             <path d="M16 28c2-8 14-12 17-7 2 4-5 11-12 11-3 0-6-1.5-5-4Z" fill={theme.ring} fillOpacity="0.85" />
-            <circle cx="23" cy="24" r="1.3" fill="#FFFFFF" />
-            <circle cx="27" cy="22" r="1.2" fill="#FFFFFF" />
+            <circle cx="23" cy="24" r="1.3" fill="#FBF8EC" />
+            <circle cx="27" cy="22" r="1.2" fill="#FBF8EC" />
           </>
         ) : (
           <>

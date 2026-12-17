@@ -431,7 +431,7 @@ export function CustomerMenuPage() {
         style={{ backgroundColor: 'var(--dinovo-surface)' }}
       >
         <div
-          className="max-w-sm rounded-2xl bg-white p-6 space-y-3"
+          className="max-w-sm rounded-2xl bg-[#FBF8EC] p-6 space-y-3"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h1 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -450,45 +450,45 @@ export function CustomerMenuPage() {
   const showOfflineBanner = !isOnline || isCachedView;
 
   return (
-    <div className="min-h-screen pb-28" style={{ backgroundColor: 'var(--dinovo-surface)' }}>
+    <div className="min-h-screen pb-28" style={{ backgroundColor: '#F7F2E0', color: '#3A3D3A' }}>
       <div
-        className="max-w-2xl mx-auto min-h-screen bg-white"
+        className="max-w-2xl mx-auto min-h-screen bg-[#FBF8EC] shadow-[0_0_50px_-20px_rgba(58,61,58,0.18)]"
         style={{
-          borderLeft: '1px solid var(--dinovo-border)',
-          borderRight: '1px solid var(--dinovo-border)',
+          borderLeft: '1px solid #DAC2B2',
+          borderRight: '1px solid #DAC2B2',
         }}
       >
         {/* Online / Offline & Sync Bar */}
         <div
-          className="px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+          className="px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
           style={{
             backgroundColor: showOfflineBanner
-              ? 'rgba(226, 202, 216, 0.55)'
-              : 'rgba(135, 167, 208, 0.22)',
-            color: 'var(--dinovo-navy)',
-            borderBottom: '1px solid var(--dinovo-border)',
+              ? 'rgba(191, 137, 127, 0.2)'
+              : '#F7F2E0',
+            color: '#3A3D3A',
+            borderBottom: '1px solid #DAC2B2',
           }}
         >
           <span className="inline-flex items-center gap-1.5 font-semibold">
             {showOfflineBanner ? (
               <>
-                <WifiOff className="h-3.5 w-3.5" />
+                <WifiOff className="h-3.5 w-3.5" style={{ color: '#BF897F' }} />
                 You&apos;re viewing your saved menu.
               </>
             ) : (
               <>
-                <Wifi className="h-3.5 w-3.5" />
+                <Wifi className="h-3.5 w-3.5" style={{ color: '#707B6D' }} />
                 You&apos;re viewing the latest menu.
               </>
             )}
           </span>
-          <div className="flex items-center gap-2 text-[11px]">
-            {lastSyncedAt && <span>Last updated: {new Date(lastSyncedAt).toLocaleString()}</span>}
+          <div className="flex items-center gap-2.5 text-[11px]" style={{ color: '#707B6D' }}>
+            {lastSyncedAt && <span>Updated {new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
             {isOnline && (
               <button
                 type="button"
                 onClick={() => void loadMenu(true)}
-                className="inline-flex items-center gap-1 font-semibold underline cursor-pointer"
+                className="inline-flex items-center gap-1 font-semibold underline cursor-pointer text-[#3A3D3A]"
                 disabled={syncing}
               >
                 <RefreshCw className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`} />
@@ -502,18 +502,18 @@ export function CustomerMenuPage() {
           <div
             className="px-4 py-1.5 text-[11px]"
             style={{
-              backgroundColor: 'rgba(226, 202, 216, 0.3)',
-              color: 'var(--dinovo-slate-blue)',
-              borderBottom: '1px solid var(--dinovo-border)',
+              backgroundColor: 'rgba(191, 137, 127, 0.12)',
+              color: '#707B6D',
+              borderBottom: '1px solid #DAC2B2',
             }}
           >
             Availability and prices may have changed since the last synchronization.
           </div>
         )}
 
-        {/* Header with Top-Right Hamburger Menu */}
+        {/* Editorial Bistro Header */}
         <header
-          className={`px-5 py-6 flex items-start justify-between gap-4 ${
+          className={`relative overflow-hidden px-5 pt-6 pb-7 flex items-start justify-between gap-4 ${
             restaurant.theme?.fontPreference === 'classic'
               ? 'font-serif'
               : restaurant.theme?.fontPreference === 'compact'
@@ -521,51 +521,87 @@ export function CustomerMenuPage() {
               : ''
           }`}
           style={{
-            backgroundColor: restaurant.theme?.primaryColor || 'var(--dinovo-navy)',
-            color: '#FFFFFF',
+            backgroundColor: restaurant.theme?.primaryColor || '#3A3D3A',
+            color: '#F7F2E0',
+            borderBottom: '3px solid #BF897F',
           }}
         >
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2">
+          {/* Soft Tonal Sheen & Delicate Botanical Sprig */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 92% 18%, rgba(191, 137, 127, 0.24) 0%, rgba(191, 137, 127, 0) 62%)',
+            }}
+            aria-hidden="true"
+          />
+          <svg
+            viewBox="0 0 90 110"
+            className="pointer-events-none absolute right-14 -bottom-3 w-16 h-20 opacity-20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M18 100C26 66 42 40 66 16" stroke="#DAC2B2" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M46 38C58 34 68 25 65 16C54 18 45 26 46 38Z" fill="#DAC2B2" fillOpacity="0.45" />
+            <path d="M32 62C46 62 56 54 54 44C43 44 33 51 32 62Z" fill="#DAC2B2" fillOpacity="0.35" />
+          </svg>
+
+          <div className="relative z-10 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
               {tableSession?.identified && (
                 <span
-                  className="rounded-full px-3 py-1 text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-sm"
                   style={{
-                    backgroundColor: restaurant.theme?.accentColor || 'var(--dinovo-powder-blue)',
-                    color: restaurant.theme?.primaryColor || 'var(--dinovo-navy)',
+                    backgroundColor: restaurant.theme?.accentColor || '#BF897F',
+                    color: '#F7F2E0',
                   }}
                 >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F7F2E0]" />
                   {tableSession.tableName}
                 </span>
               )}
               <span
-                className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                className="rounded-full px-2.5 py-1 text-[11px] font-medium"
                 style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
-                  color: 'var(--dinovo-soft-pink)',
+                  backgroundColor: 'rgba(247, 242, 224, 0.12)',
+                  color: '#DAC2B2',
+                  border: '1px solid rgba(218, 194, 178, 0.28)',
                 }}
               >
                 {isOnlineMode ? 'Online Ordering Mode' : 'Order via Waiter'}
               </span>
               {restaurant.averageRating !== null && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300">
-                  <Star className="h-3.5 w-3.5 fill-amber-300" />
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'rgba(247, 242, 224, 0.1)',
+                    color: '#F7F2E0',
+                  }}
+                >
+                  <Star className="h-3.5 w-3.5 fill-[#BF897F] text-[#BF897F]" />
                   {restaurant.averageRating} ({restaurant.reviewCount})
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl font-bold">{restaurant.name}</h1>
+            <h1 className="font-fraunces text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
+              {restaurant.name}
+            </h1>
             {restaurant.description && (
-              <p className="text-xs mt-1.5 opacity-85">{restaurant.description}</p>
+              <p className="text-xs sm:text-sm mt-1.5 leading-relaxed" style={{ color: 'rgba(247, 242, 224, 0.82)' }}>
+                {restaurant.description}
+              </p>
             )}
           </div>
 
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="p-2.5 rounded-xl cursor-pointer shrink-0 hover:bg-white/15"
-            style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+            className="relative z-10 inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full cursor-pointer shrink-0 hover:bg-[#F7F2E0]/20"
+            style={{
+              backgroundColor: 'rgba(247, 242, 224, 0.12)',
+              border: '1px solid rgba(218, 194, 178, 0.35)',
+            }}
             aria-label="Open customer menu"
           >
             <Menu className="h-5 w-5" />
@@ -578,7 +614,7 @@ export function CustomerMenuPage() {
             role="alert"
             className="px-4 py-3 text-xs flex items-center gap-2"
             style={{
-              backgroundColor: 'rgba(226, 202, 216, 0.55)',
+              backgroundColor: 'rgba(191, 137, 127, 0.24)',
               color: 'var(--dinovo-navy)',
               borderBottom: '1px solid var(--dinovo-border)',
             }}
@@ -593,8 +629,8 @@ export function CustomerMenuPage() {
           <div
             className="m-4 rounded-2xl p-4 space-y-2"
             style={{
-              backgroundColor: 'rgba(135, 167, 208, 0.2)',
-              border: '1px solid var(--dinovo-powder-blue)',
+              backgroundColor: 'rgba(112, 123, 109, 0.16)',
+              border: '1px solid #707B6D',
               color: 'var(--dinovo-navy)',
             }}
           >
@@ -632,31 +668,35 @@ export function CustomerMenuPage() {
 
         {/* Search & Filters */}
         <div
-          className="sticky top-0 z-10 bg-white px-4 py-3 space-y-2.5"
-          style={{ borderBottom: '1px solid var(--dinovo-border)' }}
+          className="sticky top-0 z-10 bg-[#FBF8EC]/95 backdrop-blur-md px-4 py-3.5 space-y-3"
+          style={{ borderBottom: '1px solid #DAC2B2' }}
         >
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search
-                className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2"
-                style={{ color: 'var(--dinovo-slate-blue)' }}
+                className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2"
+                style={{ color: '#707B6D' }}
               />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search dishes..."
-                className="w-full rounded-xl pl-9 pr-3 py-2 text-sm"
-                style={{ backgroundColor: 'var(--dinovo-surface)' }}
+                className="w-full min-h-[44px] rounded-full pl-10 pr-4 py-2 text-sm focus:outline-none"
+                style={{
+                  backgroundColor: '#F7F2E0',
+                  border: '1px solid #DAC2B2',
+                }}
               />
             </div>
             <button
               type="button"
               onClick={() => setVegOnly((v) => !v)}
-              className="rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer shrink-0"
               style={{
-                backgroundColor: vegOnly ? '#15803d' : 'var(--dinovo-surface)',
-                color: vegOnly ? '#FFFFFF' : 'var(--dinovo-navy)',
+                backgroundColor: vegOnly ? '#707B6D' : '#F7F2E0',
+                color: vegOnly ? '#F7F2E0' : '#3A3D3A',
+                border: vegOnly ? '1px solid #707B6D' : '1px solid #DAC2B2',
               }}
             >
               Veg Only
@@ -667,11 +707,11 @@ export function CustomerMenuPage() {
             <button
               type="button"
               onClick={() => setSelectedCategory('ALL')}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="shrink-0 min-h-[40px] rounded-full px-4 text-xs font-semibold cursor-pointer"
               style={{
-                backgroundColor:
-                  selectedCategory === 'ALL' ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
-                color: selectedCategory === 'ALL' ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+                backgroundColor: selectedCategory === 'ALL' ? '#3A3D3A' : '#F7F2E0',
+                color: selectedCategory === 'ALL' ? '#F7F2E0' : '#707B6D',
+                border: selectedCategory === 'ALL' ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
               }}
             >
               All
@@ -681,11 +721,11 @@ export function CustomerMenuPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                className="shrink-0 min-h-[40px] rounded-full px-4 text-xs font-semibold cursor-pointer"
                 style={{
-                  backgroundColor:
-                    selectedCategory === cat.id ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
-                  color: selectedCategory === cat.id ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+                  backgroundColor: selectedCategory === cat.id ? '#3A3D3A' : '#F7F2E0',
+                  color: selectedCategory === cat.id ? '#F7F2E0' : '#707B6D',
+                  border: selectedCategory === cat.id ? '1px solid #3A3D3A' : '1px solid #DAC2B2',
                 }}
               >
                 {cat.name}
@@ -702,7 +742,7 @@ export function CustomerMenuPage() {
                 key={offer.id}
                 className="shrink-0 rounded-xl px-3 py-2 text-xs"
                 style={{
-                  backgroundColor: 'rgba(226, 202, 216, 0.35)',
+                  backgroundColor: 'rgba(191, 137, 127, 0.2)',
                   border: '1px solid var(--dinovo-border)',
                   color: 'var(--dinovo-navy)',
                 }}
@@ -711,7 +751,7 @@ export function CustomerMenuPage() {
                 {offer.couponCode && (
                   <span
                     className="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold"
-                    style={{ backgroundColor: '#FFFFFF' }}
+                    style={{ backgroundColor: '#F7F2E0' }}
                   >
                     Code: {offer.couponCode}
                   </span>
@@ -722,20 +762,23 @@ export function CustomerMenuPage() {
         )}
 
         {/* Menu Items */}
-        <div className="p-4 space-y-6">
+        <div className="p-4 sm:p-5 space-y-7">
           {filteredCategories.length === 0 ? (
-            <p className="text-center py-10 text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>
+            <p className="text-center py-10 text-sm" style={{ color: '#707B6D' }}>
               No menu items available yet.
             </p>
           ) : (
             filteredCategories.map((cat) => (
-              <section key={cat.id} className="space-y-3">
+              <section key={cat.id} className="space-y-3.5">
                 <div>
-                  <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                    {cat.name}
-                  </h2>
+                  <div className="flex items-center gap-3">
+                    <h2 className="font-fraunces text-xl font-semibold text-[#3A3D3A]">
+                      {cat.name}
+                    </h2>
+                    <span className="h-px flex-1 bg-[#DAC2B2]/75" aria-hidden="true" />
+                  </div>
                   {cat.description && (
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                    <p className="text-xs mt-1" style={{ color: '#707B6D' }}>
                       {cat.description}
                     </p>
                   )}
@@ -747,31 +790,31 @@ export function CustomerMenuPage() {
                     return (
                       <div
                         key={item.id}
-                        className={`rounded-2xl p-4 flex items-start justify-between gap-3 ${
+                        className={`dinovo-card-hover rounded-3xl p-4 flex items-start justify-between gap-3.5 ${
                           !item.isAvailable ? 'opacity-55' : ''
                         }`}
                         style={{
-                          border: '1px solid var(--dinovo-border)',
-                          backgroundColor: '#FFFFFF',
+                          border: '1px solid #DAC2B2',
+                          backgroundColor: '#F7F2E0',
                         }}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span
                               className="h-3 w-3 rounded-sm border flex items-center justify-center shrink-0"
-                              style={{ borderColor: item.isVeg ? '#15803d' : '#b91c1c' }}
+                              style={{ borderColor: item.isVeg ? '#707B6D' : '#BF897F' }}
                             >
                               <span
                                 className="h-1.5 w-1.5 rounded-full"
-                                style={{ backgroundColor: item.isVeg ? '#15803d' : '#b91c1c' }}
+                                style={{ backgroundColor: item.isVeg ? '#707B6D' : '#BF897F' }}
                               />
                             </span>
                             {item.isRecommended && (
                               <span
-                                className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                                 style={{
-                                  backgroundColor: 'rgba(226, 202, 216, 0.5)',
-                                  color: 'var(--dinovo-navy)',
+                                  backgroundColor: 'rgba(191, 137, 127, 0.24)',
+                                  color: '#3A3D3A',
                                 }}
                               >
                                 Recommended
@@ -779,18 +822,18 @@ export function CustomerMenuPage() {
                             )}
                           </div>
 
-                          <h3 className="font-bold text-sm mt-1" style={{ color: 'var(--dinovo-navy)' }}>
+                          <h3 className="font-fraunces font-semibold text-base mt-1 text-[#3A3D3A]">
                             {item.name}
                           </h3>
                           {item.description && (
-                            <p className="text-xs mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                            <p className="text-xs mt-1 leading-relaxed" style={{ color: '#707B6D' }}>
                               {item.description}
                             </p>
                           )}
-                          <p className="text-sm font-bold mt-2" style={{ color: 'var(--dinovo-navy)' }}>
+                          <p className="text-sm font-extrabold mt-2 text-[#3A3D3A]">
                             ₹{item.price.toFixed(2)}
                             {!item.isAvailable && (
-                              <span className="ml-2 text-xs font-normal">(Unavailable)</span>
+                              <span className="ml-2 text-xs font-normal text-[#707B6D]">(Unavailable)</span>
                             )}
                           </p>
                         </div>
@@ -799,7 +842,8 @@ export function CustomerMenuPage() {
                           <img
                             src={item.imageUrl}
                             alt={item.name}
-                            className="h-16 w-16 rounded-xl object-cover shrink-0"
+                            className="h-18 w-18 rounded-2xl object-cover shrink-0"
+                            style={{ border: '1px solid #DAC2B2' }}
                           />
                         )}
 
@@ -809,26 +853,26 @@ export function CustomerMenuPage() {
                               <button
                                 type="button"
                                 onClick={() => adjustCart(item.id, 1)}
-                                className="rounded-xl px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
+                                className="min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer shadow-sm hover:opacity-90"
                                 style={{
-                                  backgroundColor: 'var(--dinovo-navy)',
-                                  color: '#FFFFFF',
+                                  backgroundColor: '#3A3D3A',
+                                  color: '#F7F2E0',
                                 }}
                               >
                                 Add
                               </button>
                             ) : (
                               <div
-                                className="inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5"
+                                className="inline-flex items-center gap-2.5 min-h-[40px] rounded-full px-3 py-1.5 shadow-sm"
                                 style={{
-                                  backgroundColor: 'var(--dinovo-navy)',
-                                  color: '#FFFFFF',
+                                  backgroundColor: '#3A3D3A',
+                                  color: '#F7F2E0',
                                 }}
                               >
                                 <button
                                   type="button"
                                   onClick={() => adjustCart(item.id, -1)}
-                                  className="cursor-pointer"
+                                  className="cursor-pointer p-1"
                                   aria-label={`Decrease ${item.name}`}
                                 >
                                   <Minus className="h-3.5 w-3.5" />
@@ -837,7 +881,7 @@ export function CustomerMenuPage() {
                                 <button
                                   type="button"
                                   onClick={() => adjustCart(item.id, 1)}
-                                  className="cursor-pointer"
+                                  className="cursor-pointer p-1"
                                   aria-label={`Increase ${item.name}`}
                                 >
                                   <Plus className="h-3.5 w-3.5" />
@@ -856,11 +900,15 @@ export function CustomerMenuPage() {
         </div>
       </div>
 
-      {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-20 p-3">
+      {/* Floating Bottom Action Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-20 p-3 sm:p-4">
         <div
-          className="max-w-2xl mx-auto rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3"
-          style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+          className="max-w-2xl mx-auto rounded-3xl px-4 py-3.5 shadow-xl flex items-center justify-between gap-3"
+          style={{
+            backgroundColor: '#3A3D3A',
+            color: '#F7F2E0',
+            border: '1px solid rgba(218, 194, 178, 0.25)',
+          }}
         >
           {!isOnlineMode ? (
             <>
@@ -900,10 +948,10 @@ export function CustomerMenuPage() {
                 {!isOnline && restaurant.phone && (
                   <a
                     href={`tel:${restaurant.phone}`}
-                    className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold"
+                    className="inline-flex items-center gap-1 min-h-[40px] rounded-full px-4 py-2 text-xs font-bold"
                     style={{
-                      backgroundColor: 'var(--dinovo-powder-blue)',
-                      color: 'var(--dinovo-navy)',
+                      backgroundColor: '#BF897F',
+                      color: '#F7F2E0',
                     }}
                   >
                     <Phone className="h-3.5 w-3.5" />
@@ -915,10 +963,10 @@ export function CustomerMenuPage() {
                     type="button"
                     disabled={callingWaiter}
                     onClick={handleCallWaiter}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-60 hover:brightness-105"
                     style={{
-                      backgroundColor: 'var(--dinovo-powder-blue)',
-                      color: 'var(--dinovo-navy)',
+                      backgroundColor: '#BF897F',
+                      color: '#F7F2E0',
                     }}
                   >
                     <BellRing className="h-3.5 w-3.5" />
@@ -953,10 +1001,10 @@ export function CustomerMenuPage() {
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(true)}
-                  className="rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer shrink-0"
+                  className="min-h-[44px] rounded-full px-5 py-2 text-xs font-bold cursor-pointer shrink-0 hover:brightness-105"
                   style={{
-                    backgroundColor: 'var(--dinovo-powder-blue)',
-                    color: 'var(--dinovo-navy)',
+                    backgroundColor: '#BF897F',
+                    color: '#F7F2E0',
                   }}
                 >
                   Review Order
@@ -971,11 +1019,11 @@ export function CustomerMenuPage() {
       {drawerOpen && (
         <div
           className="fixed inset-0 z-40 flex justify-end"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.48)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.48)' }}
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="w-80 max-w-full bg-white h-full p-5 flex flex-col justify-between shadow-2xl"
+            className="w-80 max-w-full bg-[#FBF8EC] h-full p-5 flex flex-col justify-between shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
@@ -1000,7 +1048,7 @@ export function CustomerMenuPage() {
                 <button
                   type="button"
                   onClick={() => void openReviewsModal()}
-                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-[#F7F2E0] cursor-pointer"
                   style={{ color: 'var(--dinovo-navy)' }}
                 >
                   <MessageSquarePlus className="h-4 w-4" />
@@ -1010,7 +1058,7 @@ export function CustomerMenuPage() {
                 <button
                   type="button"
                   onClick={() => void openLoyaltyModal()}
-                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-[#F7F2E0] cursor-pointer"
                   style={{ color: 'var(--dinovo-navy)' }}
                 >
                   <Gift className="h-4 w-4" />
@@ -1023,7 +1071,7 @@ export function CustomerMenuPage() {
                     setDrawerOpen(false);
                     setActiveModal('fun');
                   }}
-                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-[#F7F2E0] cursor-pointer"
                   style={{ color: 'var(--dinovo-navy)' }}
                 >
                   <Gamepad2 className="h-4 w-4" />
@@ -1036,7 +1084,7 @@ export function CustomerMenuPage() {
                     setDrawerOpen(false);
                     setActiveModal('about');
                   }}
-                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold hover:bg-[#F7F2E0] cursor-pointer"
                   style={{ color: 'var(--dinovo-navy)' }}
                 >
                   <Info className="h-4 w-4" />
@@ -1045,8 +1093,8 @@ export function CustomerMenuPage() {
               </nav>
             </div>
 
-            <p className="text-[11px] text-center" style={{ color: 'var(--dinovo-slate-blue)' }}>
-              Powered by Dinovo
+            <p className="text-[11px] text-center" style={{ color: '#707B6D' }}>
+              Powered by <span className="font-logo text-sm tracking-[0.06em] text-[#3A3D3A]">DINOVO</span>
             </p>
           </div>
         </div>
@@ -1056,9 +1104,9 @@ export function CustomerMenuPage() {
       {activeModal === 'reviews' && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Reviews &amp; Feedback
@@ -1083,7 +1131,7 @@ export function CustomerMenuPage() {
                   <div
                     className="rounded-xl px-3 py-2 text-xs font-semibold"
                     style={{
-                      backgroundColor: 'rgba(135, 167, 208, 0.25)',
+                      backgroundColor: 'rgba(112, 123, 109, 0.18)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >
@@ -1095,7 +1143,7 @@ export function CustomerMenuPage() {
                     role="alert"
                     className="rounded-xl px-3 py-2 text-xs"
                     style={{
-                      backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                      backgroundColor: 'rgba(191, 137, 127, 0.24)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >
@@ -1118,8 +1166,8 @@ export function CustomerMenuPage() {
                           <Star
                             className={`h-6 w-6 ${
                               star <= reviewRating
-                                ? 'fill-amber-400 text-amber-500'
-                                : 'text-slate-300'
+                                ? 'fill-[#BF897F] text-[#BF897F]'
+                                : 'text-[#DAC2B2]'
                             }`}
                           />
                         </button>
@@ -1146,7 +1194,7 @@ export function CustomerMenuPage() {
                   <button
                     type="submit"
                     className="w-full rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer"
-                    style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                    style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
                   >
                     Submit Feedback
                   </button>
@@ -1193,9 +1241,9 @@ export function CustomerMenuPage() {
       {activeModal === 'loyalty' && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Loyalty Points &amp; Streaks
@@ -1224,7 +1272,7 @@ export function CustomerMenuPage() {
                   <div
                     className="rounded-xl px-3 py-2 text-xs font-semibold"
                     style={{
-                      backgroundColor: 'rgba(135, 167, 208, 0.25)',
+                      backgroundColor: 'rgba(112, 123, 109, 0.18)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >
@@ -1236,7 +1284,7 @@ export function CustomerMenuPage() {
                     role="alert"
                     className="rounded-xl px-3 py-2 text-xs"
                     style={{
-                      backgroundColor: 'rgba(226, 202, 216, 0.5)',
+                      backgroundColor: 'rgba(191, 137, 127, 0.24)',
                       color: 'var(--dinovo-navy)',
                     }}
                   >
@@ -1246,7 +1294,7 @@ export function CustomerMenuPage() {
 
                 <div
                   className="rounded-2xl p-4 space-y-2"
-                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                  style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
                 >
                   <div className="flex items-center justify-between">
                     <div>
@@ -1303,7 +1351,7 @@ export function CustomerMenuPage() {
                             disabled={!eligible}
                             onClick={() => void handleRedeemMilestone(m.id)}
                             className="rounded-lg px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-45"
-                            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                            style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
                           >
                             Redeem
                           </button>
@@ -1348,7 +1396,7 @@ export function CustomerMenuPage() {
                     <button
                       type="submit"
                       className="rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                      style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
                     >
                       Save
                     </button>
@@ -1384,9 +1432,9 @@ export function CustomerMenuPage() {
       {activeModal === 'about' && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 About {restaurant.name}
@@ -1469,10 +1517,10 @@ export function CustomerMenuPage() {
       {checkoutOpen && isOnlineMode && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(14, 27, 72, 0.5)' }}
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.52)' }}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-xl"
+            className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-xl"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
             <div className="flex items-center justify-between">
@@ -1545,7 +1593,7 @@ export function CustomerMenuPage() {
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as 'PAY_AT_COUNTER' | 'ONLINE')}
-                className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                className="w-full rounded-xl px-3 py-2 text-sm bg-[#F7F2E0]"
                 style={{ border: '1px solid var(--dinovo-border-strong)' }}
               >
                 {(restaurant.paymentOptions?.allowPayAtCounter ?? true) && (
@@ -1598,8 +1646,8 @@ export function CustomerMenuPage() {
                     onClick={() => void handleApplyCoupon()}
                     className="rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
                     style={{
-                      backgroundColor: 'var(--dinovo-powder-blue)',
-                      color: 'var(--dinovo-navy)',
+                      backgroundColor: '#BF897F',
+                      color: '#F7F2E0',
                     }}
                   >
                     {applyingCoupon ? 'Checking...' : 'Apply'}
@@ -1607,10 +1655,10 @@ export function CustomerMenuPage() {
                 )}
               </div>
               {couponError && (
-                <p className="text-xs text-rose-700 font-medium">{couponError}</p>
+                <p className="text-xs font-medium" style={{ color: '#BF897F' }}>{couponError}</p>
               )}
               {appliedCoupon && (
-                <p className="text-xs text-emerald-700 font-medium">
+                <p className="text-xs font-medium" style={{ color: '#707B6D' }}>
                   Applied {appliedCoupon.couponCode} ({appliedCoupon.offerTitle}) · -₹
                   {appliedCoupon.discountAmount.toFixed(2)}
                 </p>
@@ -1638,7 +1686,7 @@ export function CustomerMenuPage() {
                 <span>₹{cartSummary.total.toFixed(2)}</span>
               </div>
               {appliedCoupon && appliedCoupon.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-medium">
+                <div className="flex justify-between font-medium" style={{ color: '#707B6D' }}>
                   <span>Discount ({appliedCoupon.couponCode})</span>
                   <span>-₹{appliedCoupon.discountAmount.toFixed(2)}</span>
                 </div>
@@ -1688,7 +1736,7 @@ export function CustomerMenuPage() {
               disabled={!isOnline || placingOrder || cartItems.length === 0}
               onClick={handlePlaceOrder}
               className="w-full rounded-xl px-4 py-3 text-sm font-bold cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+              style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
             >
               {!isOnline
                 ? 'Offline — Reconnect to Confirm'

@@ -85,7 +85,7 @@ export function RegisterPage() {
 
       <div className="mt-7 sm:mx-auto sm:w-full sm:max-w-lg">
         <div
-          className="rounded-2xl bg-white p-6 sm:p-8 shadow-sm"
+          className="rounded-3xl bg-[#FBF8EC] p-6 sm:p-8 shadow-sm"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           {error && (
@@ -93,9 +93,9 @@ export function RegisterPage() {
               role="alert"
               className="mb-4 rounded-xl px-4 py-3 text-sm"
               style={{
-                backgroundColor: 'rgba(226, 202, 216, 0.45)',
-                border: '1px solid rgba(193, 141, 180, 0.7)',
-                color: 'var(--dinovo-navy)',
+                backgroundColor: 'rgba(191, 137, 127, 0.2)',
+                border: '1px solid rgba(191, 137, 127, 0.55)',
+                color: '#3A3D3A',
               }}
             >
               {error}
@@ -245,10 +245,10 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60 hover:opacity-90"
               style={{
-                backgroundColor: 'var(--dinovo-navy)',
-                color: '#FFFFFF',
+                backgroundColor: '#3A3D3A',
+                color: '#F7F2E0',
               }}
             >
               {submitting ? 'Creating account...' : 'Create Restaurant Account'}

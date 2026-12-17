@@ -13,7 +13,7 @@ export function PlaceholderModulePage({ title, description }: PlaceholderModuleP
         <span
           className="rounded-full px-3 py-1 text-xs font-semibold"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -22,7 +22,7 @@ export function PlaceholderModulePage({ title, description }: PlaceholderModuleP
       </div>
 
       <div
-        className="rounded-xl bg-white p-6"
+        className="rounded-xl bg-[#FBF8EC] p-6"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <p className="text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>

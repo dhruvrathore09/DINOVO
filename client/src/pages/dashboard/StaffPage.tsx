@@ -195,7 +195,7 @@ export function StaffPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -209,8 +209,8 @@ export function StaffPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -221,7 +221,7 @@ export function StaffPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 rounded-xl bg-white p-5 space-y-4"
+          className="lg:col-span-5 rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center justify-between">
@@ -259,7 +259,7 @@ export function StaffPage() {
               <select
                 value={role}
                 onChange={(e) => handleRoleChange(e.target.value as StaffRole)}
-                className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                 style={{ border: '1px solid var(--dinovo-border-strong)' }}
               >
                 <option value="MANAGER">Manager</option>
@@ -338,7 +338,7 @@ export function StaffPage() {
             type="submit"
             disabled={saving}
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             <Plus className="h-4 w-4" />
             {saving ? 'Saving...' : editingId ? 'Save Staff Updates' : 'Add Staff Member'}
@@ -346,7 +346,7 @@ export function StaffPage() {
         </form>
 
         <div
-          className="lg:col-span-7 rounded-xl bg-white p-5 space-y-4"
+          className="lg:col-span-7 rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center justify-between">
@@ -388,7 +388,7 @@ export function StaffPage() {
                           <span
                             className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                             style={{
-                              backgroundColor: 'rgba(135, 167, 208, 0.2)',
+                              backgroundColor: 'rgba(112, 123, 109, 0.16)',
                               color: 'var(--dinovo-navy)',
                             }}
                           >
@@ -398,9 +398,9 @@ export function StaffPage() {
                             className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                             style={{
                               backgroundColor: member.isActive
-                                ? 'rgba(21, 128, 61, 0.12)'
-                                : 'rgba(226, 202, 216, 0.5)',
-                              color: member.isActive ? '#15803d' : 'var(--dinovo-navy)',
+                                ? 'rgba(112, 123, 109, 0.16)'
+                                : 'rgba(191, 137, 127, 0.22)',
+                              color: member.isActive ? '#707B6D' : 'var(--dinovo-navy)',
                             }}
                           >
                             {member.isActive ? 'Active' : 'Inactive'}
@@ -444,7 +444,7 @@ export function StaffPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(member.id)}
-                          className="rounded-lg p-1.5 cursor-pointer text-rose-700"
+                          className="rounded-lg p-1.5 cursor-pointer text-[#9E5D52]"
                           style={{ border: '1px solid var(--dinovo-border)' }}
                           aria-label={`Delete ${member.name}`}
                         >

@@ -170,7 +170,7 @@ export function CustomersPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -183,8 +183,8 @@ export function CustomersPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -195,7 +195,7 @@ export function CustomersPage() {
       {/* Verify Guest Visit / Manual Purchase (Mode A + Walk-in Support) */}
       <form
         onSubmit={handleVerifyVisit}
-        className="rounded-xl bg-white p-5 space-y-3"
+        className="rounded-xl bg-[#FBF8EC] p-5 space-y-3"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export function CustomersPage() {
           <button
             type="submit"
             className="rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             Verify Visit &amp; Award Points
           </button>
@@ -249,7 +249,7 @@ export function CustomersPage() {
       {/* Customer Directory + Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div
-          className="lg:col-span-7 rounded-xl bg-white p-5 space-y-4"
+          className="lg:col-span-7 rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -292,7 +292,7 @@ export function CustomersPage() {
                   key={c.id}
                   type="button"
                   onClick={() => setSelectedCustomer(c)}
-                  className="w-full py-3 px-2 text-left flex items-center justify-between gap-3 hover:bg-slate-50 cursor-pointer"
+                  className="w-full py-3 px-2 text-left flex items-center justify-between gap-3 hover:bg-[#F7F2E0] cursor-pointer"
                 >
                   <div>
                     <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -320,7 +320,7 @@ export function CustomersPage() {
 
         {/* Selected Customer Profile */}
         <div
-          className="lg:col-span-5 rounded-xl bg-white p-5 space-y-4"
+          className="lg:col-span-5 rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -400,7 +400,7 @@ export function CustomersPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <form
           onSubmit={handleSaveConfig}
-          className="rounded-xl bg-white p-5 space-y-4"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <div className="flex items-center justify-between">
@@ -476,14 +476,14 @@ export function CustomersPage() {
           <button
             type="submit"
             className="rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
           >
             Save Loyalty Rules
           </button>
         </form>
 
         <div
-          className="rounded-xl bg-white p-5 space-y-4"
+          className="rounded-xl bg-[#FBF8EC] p-5 space-y-4"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           <h2 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -525,7 +525,7 @@ export function CustomersPage() {
               <button
                 type="submit"
                 className="rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer shrink-0"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                 aria-label="Add milestone"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -580,7 +580,7 @@ export function CustomersPage() {
                       type="button"
                       onClick={() => void handleRedeemConfirm(r.id)}
                       className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer"
-                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                     >
                       <Check className="h-3 w-3" />
                       Mark Redeemed

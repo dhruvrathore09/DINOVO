@@ -87,9 +87,9 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
           ctx.filter = 'none';
 
           if (showFrameOverlay) {
-            ctx.fillStyle = 'rgba(14, 27, 72, 0.78)';
+            ctx.fillStyle = 'rgba(58, 61, 58, 0.82)';
             ctx.fillRect(16, canvas.height - 54, canvas.width - 32, 38);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = '#F7F2E0';
             ctx.font = 'bold 15px system-ui, sans-serif';
             ctx.fillText(`DINOVO · ${restaurantName}`, 28, canvas.height - 30);
           }
@@ -179,10 +179,10 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(14, 27, 72, 0.56)' }}
+      style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
         style={{ border: '1px solid var(--dinovo-border)' }}
       >
         <div className="flex items-center justify-between">
@@ -213,7 +213,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: tab === 'game' ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
-              color: tab === 'game' ? '#FFFFFF' : 'var(--dinovo-navy)',
+              color: tab === 'game' ? '#F7F2E0' : 'var(--dinovo-navy)',
             }}
           >
             <Gamepad2 className="h-3.5 w-3.5" />
@@ -225,7 +225,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold cursor-pointer"
             style={{
               backgroundColor: tab === 'camera' ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
-              color: tab === 'camera' ? '#FFFFFF' : 'var(--dinovo-navy)',
+              color: tab === 'camera' ? '#F7F2E0' : 'var(--dinovo-navy)',
             }}
           >
             <Camera className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
               <div
                 className="rounded-xl p-3 text-xs font-bold text-center"
                 style={{
-                  backgroundColor: 'rgba(135, 167, 208, 0.28)',
+                  backgroundColor: 'rgba(112, 123, 109, 0.2)',
                   color: 'var(--dinovo-navy)',
                 }}
               >
@@ -272,11 +272,11 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
                     className="h-16 rounded-xl text-xs font-bold cursor-pointer transition"
                     style={{
                       backgroundColor: card.matched
-                        ? 'rgba(135, 167, 208, 0.35)'
+                        ? 'rgba(112, 123, 109, 0.28)'
                         : revealed
-                        ? 'rgba(226, 202, 216, 0.55)'
+                        ? 'rgba(191, 137, 127, 0.35)'
                         : 'var(--dinovo-navy)',
-                      color: revealed ? 'var(--dinovo-navy)' : '#FFFFFF',
+                      color: revealed ? 'var(--dinovo-navy)' : '#F7F2E0',
                       border: '1px solid var(--dinovo-border)',
                     }}
                   >
@@ -309,7 +309,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
                   type="button"
                   onClick={() => void handleEnableCamera()}
                   className="rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
-                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                 >
                   Enable Camera Filters
                 </button>
@@ -339,7 +339,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
                       style={{
                         backgroundColor:
                           filterMode === mode ? 'var(--dinovo-navy)' : 'var(--dinovo-surface)',
-                        color: filterMode === mode ? '#FFFFFF' : 'var(--dinovo-navy)',
+                        color: filterMode === mode ? '#F7F2E0' : 'var(--dinovo-navy)',
                       }}
                     >
                       {label}
@@ -369,7 +369,7 @@ export function FunZoneModal({ restaurantName, onClose }: FunZoneModalProps) {
                       type="button"
                       onClick={handleDownloadSnap}
                       className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                      style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                     >
                       <Download className="h-3.5 w-3.5" />
                       Save Photo

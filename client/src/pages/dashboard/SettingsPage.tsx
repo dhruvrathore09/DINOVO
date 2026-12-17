@@ -44,7 +44,7 @@ const THEME_PRESETS: Array<{
   primaryColor: string;
   accentColor: string;
 }> = [
-  { id: 'dinovo-navy', label: 'Dinovo Deep Navy', primaryColor: '#0E1B48', accentColor: '#87A7D0' },
+  { id: 'dinovo-navy', label: 'Dinovo Pearl & Pewter', primaryColor: '#3A3D3A', accentColor: '#BF897F' },
   { id: 'warm-espresso', label: 'Warm Espresso', primaryColor: '#2D1E17', accentColor: '#D4A373' },
   { id: 'fresh-herbs', label: 'Fresh Herbs', primaryColor: '#1B4332', accentColor: '#74C69D' },
   { id: 'royal-plum', label: 'Royal Plum', primaryColor: '#3C096C', accentColor: '#C18DB4' },
@@ -517,7 +517,7 @@ export function SettingsPage() {
         <div
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(135, 167, 208, 0.22)',
+            backgroundColor: 'rgba(112, 123, 109, 0.16)',
             border: '1px solid var(--dinovo-powder-blue)',
             color: 'var(--dinovo-navy)',
           }}
@@ -531,8 +531,8 @@ export function SettingsPage() {
           role="alert"
           className="rounded-xl px-4 py-3 text-sm"
           style={{
-            backgroundColor: 'rgba(226, 202, 216, 0.45)',
-            border: '1px solid rgba(193, 141, 180, 0.7)',
+            backgroundColor: 'rgba(191, 137, 127, 0.22)',
+            border: '1px solid rgba(191, 137, 127, 0.55)',
             color: 'var(--dinovo-navy)',
           }}
         >
@@ -542,7 +542,7 @@ export function SettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div
-          className="lg:col-span-3 rounded-xl bg-white p-2 flex lg:flex-col gap-1 overflow-x-auto"
+          className="lg:col-span-3 rounded-xl bg-[#FBF8EC] p-2 flex lg:flex-col gap-1 overflow-x-auto"
           style={{ border: '1px solid var(--dinovo-border)' }}
         >
           {SETTINGS_TABS.map((tab) => (
@@ -556,7 +556,7 @@ export function SettingsPage() {
               className="shrink-0 text-left rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer transition"
               style={{
                 backgroundColor: activeTab === tab.id ? 'var(--dinovo-navy)' : 'transparent',
-                color: activeTab === tab.id ? '#FFFFFF' : 'var(--dinovo-slate-blue)',
+                color: activeTab === tab.id ? '#F7F2E0' : 'var(--dinovo-slate-blue)',
               }}
             >
               {tab.label}
@@ -568,7 +568,7 @@ export function SettingsPage() {
           {activeTab === 'profile' && (
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -594,7 +594,7 @@ export function SettingsPage() {
                     onChange={(e) =>
                       setProfile({ ...profile, status: e.target.value as 'DRAFT' | 'ACTIVE' })
                     }
-                    className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                    className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                     style={{ border: '1px solid var(--dinovo-border-strong)' }}
                   >
                     <option value="DRAFT">DRAFT</option>
@@ -713,7 +713,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save Restaurant Profile'}
               </button>
@@ -722,7 +722,7 @@ export function SettingsPage() {
 
           {activeTab === 'ordering-mode' && (
             <div
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <div>
@@ -747,7 +747,7 @@ export function SettingsPage() {
                         ? '2px solid var(--dinovo-navy)'
                         : '1px solid var(--dinovo-border)',
                     backgroundColor:
-                      orderingMode === 'MANUAL' ? 'rgba(135, 167, 208, 0.14)' : '#FFFFFF',
+                      orderingMode === 'MANUAL' ? 'rgba(112, 123, 109, 0.14)' : '#FBF8EC',
                   }}
                 >
                   <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -770,7 +770,7 @@ export function SettingsPage() {
                         ? '2px solid var(--dinovo-navy)'
                         : '1px solid var(--dinovo-border)',
                     backgroundColor:
-                      orderingMode === 'ONLINE' ? 'rgba(135, 167, 208, 0.14)' : '#FFFFFF',
+                      orderingMode === 'ONLINE' ? 'rgba(112, 123, 109, 0.14)' : '#FBF8EC',
                   }}
                 >
                   <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -789,7 +789,7 @@ export function SettingsPage() {
             <div className="space-y-6">
               <form
                 onSubmit={handleSaveOffer}
-                className="rounded-xl bg-white p-6 space-y-4"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <div className="flex items-center justify-between">
@@ -849,7 +849,7 @@ export function SettingsPage() {
                           discountType: e.target.value as 'PERCENTAGE' | 'FIXED',
                         })
                       }
-                      className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                      className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                       style={{ border: '1px solid var(--dinovo-border-strong)' }}
                     >
                       <option value="PERCENTAGE">Percentage (%)</option>
@@ -950,7 +950,7 @@ export function SettingsPage() {
                   type="submit"
                   disabled={saving}
                   className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                 >
                   <Plus className="h-4 w-4" />
                   {saving ? 'Saving...' : editingOfferId ? 'Update Offer' : 'Create Offer'}
@@ -958,7 +958,7 @@ export function SettingsPage() {
               </form>
 
               <div
-                className="rounded-xl bg-white p-6 space-y-3"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-3"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -994,7 +994,7 @@ export function SettingsPage() {
                                 <span
                                   className="rounded-md px-2 py-0.5 text-[11px] font-bold"
                                   style={{
-                                    backgroundColor: 'rgba(135, 167, 208, 0.22)',
+                                    backgroundColor: 'rgba(112, 123, 109, 0.16)',
                                     color: 'var(--dinovo-navy)',
                                   }}
                                 >
@@ -1006,9 +1006,9 @@ export function SettingsPage() {
                                 style={{
                                   backgroundColor:
                                     offer.isActive && !isExpired
-                                      ? 'rgba(21, 128, 61, 0.12)'
-                                      : 'rgba(226, 202, 216, 0.5)',
-                                  color: offer.isActive && !isExpired ? '#15803d' : 'var(--dinovo-navy)',
+                                      ? 'rgba(112, 123, 109, 0.16)'
+                                      : 'rgba(191, 137, 127, 0.22)',
+                                  color: offer.isActive && !isExpired ? '#707B6D' : 'var(--dinovo-navy)',
                                 }}
                               >
                                 {isExpired ? 'Expired' : offer.isActive ? 'Active' : 'Inactive'}
@@ -1045,7 +1045,7 @@ export function SettingsPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteOffer(offer.id)}
-                              className="rounded-lg p-1.5 cursor-pointer text-rose-700"
+                              className="rounded-lg p-1.5 cursor-pointer text-[#9E5D52]"
                               style={{ border: '1px solid var(--dinovo-border)' }}
                               aria-label={`Delete ${offer.title}`}
                             >
@@ -1064,7 +1064,7 @@ export function SettingsPage() {
           {activeTab === 'themes' && bundle && (
             <form
               onSubmit={handleSaveTheme}
-              className="rounded-xl bg-white p-6 space-y-5"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-5"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <div>
@@ -1145,7 +1145,7 @@ export function SettingsPage() {
                         fontPreference: e.target.value as RestaurantSettingsRecord['fontPreference'],
                       })
                     }
-                    className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                    className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                     style={{ border: '1px solid var(--dinovo-border-strong)' }}
                   >
                     <option value="modern">Modern Sans</option>
@@ -1168,7 +1168,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save Appearance'}
               </button>
@@ -1178,7 +1178,7 @@ export function SettingsPage() {
           {activeTab === 'payments' && bundle && (
             <form
               onSubmit={handleSavePayments}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1241,7 +1241,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save Payment Settings'}
               </button>
@@ -1251,7 +1251,7 @@ export function SettingsPage() {
           {activeTab === 'tax' && bundle && (
             <form
               onSubmit={handleSaveTax}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1325,7 +1325,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save Tax Settings'}
               </button>
@@ -1335,7 +1335,7 @@ export function SettingsPage() {
           {activeTab === 'notifications' && bundle && (
             <form
               onSubmit={handleSaveNotifications}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1385,7 +1385,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save Notifications'}
               </button>
@@ -1395,7 +1395,7 @@ export function SettingsPage() {
           {activeTab === 'qr' && bundle && (
             <form
               onSubmit={handleSaveQrSettings}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1446,7 +1446,7 @@ export function SettingsPage() {
                         qrPrintSize: e.target.value as RestaurantSettingsRecord['qrPrintSize'],
                       })
                     }
-                    className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                    className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                     style={{ border: '1px solid var(--dinovo-border-strong)' }}
                   >
                     <option value="SMALL">Compact (Table Sticker)</option>
@@ -1460,7 +1460,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Saving...' : 'Save QR Preferences'}
               </button>
@@ -1470,7 +1470,7 @@ export function SettingsPage() {
           {activeTab === 'subscription' && bundle && (
             <div className="space-y-6">
               <div
-                className="rounded-xl bg-white p-6 space-y-4"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1500,7 +1500,7 @@ export function SettingsPage() {
                               : 'transparent',
                           color:
                             bundle.settings.billingCycle === cycle
-                              ? '#FFFFFF'
+                              ? '#F7F2E0'
                               : 'var(--dinovo-slate-blue)',
                         }}
                       >
@@ -1542,7 +1542,7 @@ export function SettingsPage() {
                           border: isCurrent
                             ? '2px solid var(--dinovo-navy)'
                             : '1px solid var(--dinovo-border)',
-                          backgroundColor: isCurrent ? 'rgba(135, 167, 208, 0.1)' : '#FFFFFF',
+                          backgroundColor: isCurrent ? 'rgba(112, 123, 109, 0.12)' : '#FBF8EC',
                         }}
                       >
                         <div>
@@ -1568,7 +1568,7 @@ export function SettingsPage() {
                             backgroundColor: isCurrent
                               ? 'var(--dinovo-surface)'
                               : 'var(--dinovo-navy)',
-                            color: isCurrent ? 'var(--dinovo-navy)' : '#FFFFFF',
+                            color: isCurrent ? 'var(--dinovo-navy)' : '#FBF8EC',
                           }}
                         >
                           {isCurrent ? 'Current Plan' : `Switch to ${tier.title}`}
@@ -1580,7 +1580,7 @@ export function SettingsPage() {
               </div>
 
               <div
-                className="rounded-xl bg-white p-6 space-y-3"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-3"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1620,7 +1620,7 @@ export function SettingsPage() {
           {activeTab === 'account' && (
             <form
               onSubmit={handleSaveAccount}
-              className="rounded-xl bg-white p-6 space-y-4"
+              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
               style={{ border: '1px solid var(--dinovo-border)' }}
             >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1695,7 +1695,7 @@ export function SettingsPage() {
                 type="submit"
                 disabled={saving}
                 className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
               >
                 {saving ? 'Updating...' : 'Update Account'}
               </button>
@@ -1705,7 +1705,7 @@ export function SettingsPage() {
           {activeTab === 'support' && (
             <div className="space-y-6">
               <div
-                className="rounded-xl bg-white p-6 space-y-3"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-3"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1731,7 +1731,7 @@ export function SettingsPage() {
 
               <form
                 onSubmit={handleSubmitTicket}
-                className="rounded-xl bg-white p-6 space-y-4"
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
                 style={{ border: '1px solid var(--dinovo-border)' }}
               >
                 <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
@@ -1761,7 +1761,7 @@ export function SettingsPage() {
                           category: e.target.value as typeof ticketForm.category,
                         })
                       }
-                      className="w-full rounded-xl px-3 py-2 text-sm bg-white"
+                      className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
                       style={{ border: '1px solid var(--dinovo-border-strong)' }}
                     >
                       <option value="MENU_QR">Menu &amp; QR Codes</option>
@@ -1791,7 +1791,7 @@ export function SettingsPage() {
                   type="submit"
                   disabled={saving}
                   className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#FFFFFF' }}
+                  style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
                 >
                   <Ticket className="h-4 w-4" />
                   {saving ? 'Submitting...' : 'Submit Support Request'}

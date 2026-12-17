@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'Dinovo Digital Menu',
         short_name: 'Dinovo',
         description: 'Smart restaurant & café digital menu with offline access',
-        theme_color: '#0E1B48',
-        background_color: '#F8F9FC',
+        theme_color: '#3A3D3A',
+        background_color: '#F7F2E0',
         display: 'standalone',
         icons: [
           {

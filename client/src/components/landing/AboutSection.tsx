@@ -1,134 +1,135 @@
-import { CheckCircle2, Layers, Smartphone, Users } from 'lucide-react';
+import { Check, Layers, Smartphone, Users } from 'lucide-react';
 
-const COMMON_PROBLEMS = [
-  'Printed menus are expensive to update whenever dishes or prices change.',
-  'Seasonal specials and out-of-stock updates are hard to communicate quickly.',
-  'Restaurants have limited digital engagement with dine-in guests.',
-  'Traditional and modern restaurants have very different ordering workflows.',
-  'Owners end up juggling multiple disconnected tools for menus, tables, and feedback.',
+const HIGHLIGHTS = [
+  'Replace costly menu reprints whenever seasonal dishes or prices change.',
+  'Run classic waiter-led service without extra counter hardware.',
+  'Turn on table-linked online ordering on the same QR stands when ready.',
 ];
 
 export function AboutSection() {
   return (
-    <section id="about" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <section
+      id="about-us"
+      className="py-16 sm:py-22 px-4 sm:px-6 lg:px-8"
+      style={{
+        backgroundColor: '#FBF8EC',
+        borderTop: '1px solid #DAC2B2',
+        borderBottom: '1px solid #DAC2B2',
+      }}
+    >
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
           <span
-            className="inline-block rounded-full px-3 py-1 text-xs font-semibold"
+            className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
             style={{
-              backgroundColor: 'rgba(135, 167, 208, 0.2)',
-              color: 'var(--dinovo-navy)',
+              backgroundColor: 'rgba(218, 194, 178, 0.5)',
+              color: '#3A3D3A',
+              border: '1px solid #DAC2B2',
             }}
           >
-            About Dinovo
+            About Us
           </span>
 
-          <h2
-            className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
-            style={{ color: 'var(--dinovo-navy)' }}
-          >
-            Everything Your Restaurant Needs. One Digital Platform.
+          <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold leading-tight text-[#3A3D3A]">
+            Designed Around Real{' '}
+            <span className="italic font-normal" style={{ color: '#707B6D' }}>
+              Hospitality.
+            </span>
           </h2>
 
-          <p className="text-base leading-relaxed" style={{ color: 'var(--dinovo-slate-blue)' }}>
-            Dinovo is a unified digital platform built to help restaurants, cafés, hotels, and food
-            outlets modernize their menu experience and operations without forcing every business
-            into the same workflow.
+          <p className="text-base leading-relaxed" style={{ color: '#707B6D' }}>
+            Every restaurant has its own rhythm. Dinovo brings digital menus, table QR
+            management, guest engagement, and insights into one calm platform—without forcing
+            traditional dining rooms into rigid software workflows.
           </p>
 
-          <ul className="space-y-3 pt-2">
-            {COMMON_PROBLEMS.map((problem) => (
-              <li key={problem} className="flex items-start gap-3 text-sm">
-                <CheckCircle2
-                  className="h-4 w-4 shrink-0 mt-0.5"
-                  style={{ color: 'var(--dinovo-mauve)' }}
-                />
-                <span style={{ color: 'var(--dinovo-slate-blue)' }}>{problem}</span>
+          <ul className="space-y-3 pt-1">
+            {HIGHLIGHTS.map((text) => (
+              <li key={text} className="flex items-start gap-3 text-sm text-[#3A3D3A]">
+                <span
+                  className="mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: 'rgba(191, 137, 127, 0.25)',
+                    color: '#3A3D3A',
+                  }}
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+                <span>{text}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Dual Operating Model Positioning */}
         <div className="lg:col-span-6 space-y-4">
           <div
-            className="rounded-2xl p-6 sm:p-7"
+            className="rounded-3xl p-6"
             style={{
-              backgroundColor: 'rgba(226, 202, 216, 0.28)',
-              border: '1px solid rgba(193, 141, 180, 0.35)',
+              backgroundColor: '#F7F2E0',
+              border: '1px solid #DAC2B2',
             }}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <span
-                className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: 'var(--dinovo-white)' }}
+                className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
               >
                 <Users className="h-5 w-5" />
               </span>
               <div>
-                <p
-                  className="text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: 'var(--dinovo-slate-blue)' }}
-                >
-                  Operating Mode A
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#707B6D]">
+                  Manual Mode
                 </p>
-                <h3 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                  Traditional Restaurants &amp; Waiter Ordering
+                <h3 className="font-fraunces text-lg font-semibold text-[#3A3D3A]">
+                  Traditional Waiter Service
                 </h3>
               </div>
             </div>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--dinovo-slate-blue)' }}>
-              Replace printed menus with smart QR menus while keeping personal waiter service.
-              Customers scan, browse items (even offline once previously loaded), and order directly
-              through your waiter—no computer or POS system required.
+            <p className="mt-3 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
+              Guests scan the table stand to browse a clean digital menu and place their order
+              directly with your staff—zero extra POS setup needed.
             </p>
           </div>
 
           <div
-            className="rounded-2xl p-6 sm:p-7"
+            className="rounded-3xl p-6"
             style={{
-              backgroundColor: 'var(--dinovo-surface)',
-              border: '1px solid var(--dinovo-border)',
+              backgroundColor: '#F7F2E0',
+              border: '1px solid #DAC2B2',
             }}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <span
-                className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--dinovo-powder-blue)',
-                  color: 'var(--dinovo-navy)',
-                }}
+                className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: '#BF897F', color: '#F7F2E0' }}
               >
                 <Smartphone className="h-5 w-5" />
               </span>
               <div>
-                <p
-                  className="text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: 'var(--dinovo-slate-blue)' }}
-                >
-                  Operating Mode B
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#707B6D]">
+                  Online Mode
                 </p>
-                <h3 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                  Modern Restaurants &amp; Online Ordering
+                <h3 className="font-fraunces text-lg font-semibold text-[#3A3D3A]">
+                  Direct Table Ordering
                 </h3>
               </div>
             </div>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--dinovo-slate-blue)' }}>
-              Enable digital cart, bill review, offers, and table-identified online ordering on the
-              exact same QR codes whenever your restaurant wants guests to place orders directly
-              from their phones.
+            <p className="mt-3 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
+              Enable cart selection and table-tagged order submission on the exact same QR codes
+              whenever self-service fits your dining room.
             </p>
           </div>
 
           <div
-            className="rounded-xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium"
+            className="rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-semibold"
             style={{
-              backgroundColor: 'var(--dinovo-navy)',
-              color: 'var(--dinovo-soft-pink)',
+              backgroundColor: 'rgba(112, 123, 109, 0.14)',
+              color: '#3A3D3A',
+              border: '1px solid rgba(112, 123, 109, 0.3)',
             }}
           >
-            <Layers className="h-4 w-4 shrink-0" style={{ color: 'var(--dinovo-powder-blue)' }} />
-            Switch between Manual Waiter Ordering and Online Ordering without reprinting QR codes.
+            <Layers className="h-4 w-4 shrink-0 text-[#707B6D]" />
+            Switch modes anytime from Settings without reprinting your table QR stands.
           </div>
         </div>
       </div>
