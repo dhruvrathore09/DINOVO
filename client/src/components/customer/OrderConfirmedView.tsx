@@ -61,20 +61,6 @@ export function OrderConfirmedView({
               {restaurantName}
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={onReturnToMenu}
-            className="inline-flex items-center gap-1.5 min-h-[44px] rounded-full px-4 text-xs font-semibold cursor-pointer hover:bg-[#DAC2B2]/35 shrink-0"
-            style={{
-              backgroundColor: '#FBF8EC',
-              border: '1px solid #DAC2B2',
-              color: '#3A3D3A',
-            }}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Return to Menu
-          </button>
         </div>
       </div>
 
