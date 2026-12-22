@@ -199,6 +199,44 @@ export const updateSubscriptionSchema = z.object({
   billingCycle: z.enum(['MONTHLY', 'ANNUAL']),
 });
 
+export const proCheckoutSchema = z.object({
+  billingCycle: z.enum(['MONTHLY', 'ANNUAL']),
+  paymentMethod: z.enum(['UPI_QR']).optional().default('UPI_QR'),
+  utrNumber: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\s+/g, '').toUpperCase())
+    .refine((v) => /^[A-Z0-9]{8,30}$/.test(v), {
+      message: 'Enter a valid UPI UTR / Transaction Reference ID (8–30 letters or digits).',
+    }),
+  payerUpiId: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' ? null : v)),
+  billingName: z.string().trim().min(2, 'Enter billing name or restaurant entity').max(100),
+  gstin: z
+    .string()
+    .trim()
+    .max(30)
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' ? null : v)),
+});
+
+export const proApprovalDecisionSchema = z.object({
+  action: z.enum(['APPROVE', 'REJECT']),
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .nullable()
+    .transform((v) => (v === '' ? null : v)),
+});
+
 export const createSupportTicketSchema = z.object({
   subject: z.string().trim().min(3, 'Subject must be at least 3 characters').max(120),
   category: z.enum(['MENU_QR', 'ORDERING', 'OFFLINE', 'LOYALTY', 'BILLING', 'OTHER']),

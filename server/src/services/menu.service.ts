@@ -86,6 +86,20 @@ export async function deleteCategory(
   }
 
   await db.$transaction(async (tx) => {
+    const categoryItems = await tx.menuItem.findMany({
+      where: { restaurantId, categoryId },
+      select: { id: true },
+    });
+    const itemIds = categoryItems.map((item) => item.id);
+    if (itemIds.length > 0) {
+      await tx.orderItem.updateMany({
+        where: { restaurantId, menuItemId: { in: itemIds } },
+        data: { menuItemId: null },
+      });
+      await tx.menuItem.deleteMany({
+        where: { restaurantId, categoryId },
+      });
+    }
     await tx.category.delete({ where: { id: categoryId } });
     await tx.restaurant.update({
       where: { id: restaurantId },
@@ -211,10 +225,37 @@ export async function deleteMenuItem(
   }
 
   await db.$transaction(async (tx) => {
+    await tx.orderItem.updateMany({
+      where: { restaurantId, menuItemId: itemId },
+      data: { menuItemId: null },
+    });
     await tx.menuItem.delete({ where: { id: itemId } });
     await tx.restaurant.update({
       where: { id: restaurantId },
       data: { menuVersion: { increment: 1 }, lastMenuUpdatedAt: new Date() },
     });
+  });
+}
+
+export async function clearRestaurantMenu(restaurantId: string, db = defaultPrisma) {
+  return db.$transaction(async (tx) => {
+    await tx.orderItem.updateMany({
+      where: { restaurantId, menuItemId: { not: null } },
+      data: { menuItemId: null },
+    });
+    const deletedItems = await tx.menuItem.deleteMany({
+      where: { restaurantId },
+    });
+    const deletedCategories = await tx.category.deleteMany({
+      where: { restaurantId },
+    });
+    await tx.restaurant.update({
+      where: { id: restaurantId },
+      data: { menuVersion: { increment: 1 }, lastMenuUpdatedAt: new Date() },
+    });
+    return {
+      deletedCategories: deletedCategories.count,
+      deletedItems: deletedItems.count,
+    };
   });
 }

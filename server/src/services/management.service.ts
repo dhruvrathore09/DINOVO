@@ -534,6 +534,166 @@ export async function changeSubscriptionPlan(
   });
 }
 
+const FOUNDER_EMAIL = (process.env.FOUNDER_EMAIL || 'dhruv034@gmail.com').toLowerCase();
+
+export async function requireFounderAccess(ownerId: string, db = defaultPrisma) {
+  const owner = await db.owner.findUnique({
+    where: { id: ownerId },
+    select: { email: true },
+  });
+  if (!owner || owner.email.toLowerCase() !== FOUNDER_EMAIL) {
+    throw new HttpError(403, 'Only the platform administrator can approve Pro payments.');
+  }
+}
+
+export async function submitProPaymentRequest(
+  restaurantId: string,
+  input: {
+    billingCycle: 'MONTHLY' | 'ANNUAL';
+    utrNumber: string;
+    payerUpiId?: string | null;
+    billingName: string;
+    gstin?: string | null;
+  },
+  db = defaultPrisma
+) {
+  const existingSettings = await ensureRestaurantSettings(restaurantId, db);
+  if (existingSettings.subscriptionPlan === 'PREMIUM') {
+    throw new HttpError(400, 'Your restaurant already has an active Dinovo Pro plan.');
+  }
+
+  const pendingForRestaurant = await db.billingRecord.findFirst({
+    where: {
+      restaurantId,
+      plan: 'PREMIUM',
+      status: 'PENDING_VERIFICATION',
+    },
+    select: { id: true },
+  });
+  if (pendingForRestaurant) {
+    throw new HttpError(
+      409,
+      'A payment verification request is already pending for this restaurant. Pro will unlock once payment is accepted.'
+    );
+  }
+
+  const duplicateUtr = await db.billingRecord.findFirst({
+    where: {
+      description: { contains: `UTR: ${input.utrNumber}` },
+      status: { in: ['PENDING_VERIFICATION', 'ACTIVE'] },
+    },
+    select: { id: true },
+  });
+  if (duplicateUtr) {
+    throw new HttpError(409, 'This UTR / Transaction Reference ID has already been submitted.');
+  }
+
+  const amountLabel = input.billingCycle === 'ANNUAL' ? '₹4,790 / year' : '₹499 / month';
+
+  return db.$transaction(async (tx) => {
+    const updatedSettings = input.gstin
+      ? await tx.restaurantSettings.update({
+          where: { restaurantId },
+          data: { gstNumber: input.gstin },
+        })
+      : existingSettings;
+
+    const record = await tx.billingRecord.create({
+      data: {
+        restaurantId,
+        plan: 'PREMIUM',
+        description: `[${input.billingCycle}] PhonePe QR · UTR: ${input.utrNumber}${
+          input.payerUpiId ? ` · Payer UPI: ${input.payerUpiId}` : ''
+        } · ${input.billingName}`,
+        amountLabel,
+        status: 'PENDING_VERIFICATION',
+      },
+    });
+
+    return {
+      pendingVerification: true,
+      settings: serializeSettings(updatedSettings),
+      billingRecord: record,
+    };
+  });
+}
+
+export async function listProPaymentRequests(db = defaultPrisma) {
+  return db.billingRecord.findMany({
+    where: {
+      plan: 'PREMIUM',
+      status: { in: ['PENDING_VERIFICATION', 'ACTIVE', 'REJECTED'] },
+    },
+    orderBy: { recordedAt: 'desc' },
+    take: 50,
+    include: {
+      restaurant: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          owner: { select: { name: true, email: true } },
+          settings: { select: { subscriptionPlan: true, subscriptionStatus: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function decideProPaymentRequest(
+  recordId: string,
+  input: { action: 'APPROVE' | 'REJECT'; note?: string | null },
+  db = defaultPrisma
+) {
+  const record = await db.billingRecord.findUnique({ where: { id: recordId } });
+  if (!record) {
+    throw new HttpError(404, 'Payment verification request not found.');
+  }
+  if (record.status !== 'PENDING_VERIFICATION') {
+    throw new HttpError(400, `Payment request has already been marked as ${record.status}.`);
+  }
+
+  const isAnnual =
+    record.amountLabel.includes('4,790') || record.description.includes('[ANNUAL]');
+  const billingCycle = isAnnual ? 'ANNUAL' : 'MONTHLY';
+  const nextRenewal = new Date(
+    Date.now() + (isAnnual ? 365 : 30) * 24 * 60 * 60 * 1000
+  );
+
+  return db.$transaction(async (tx) => {
+    if (input.action === 'APPROVE') {
+      await tx.restaurantSettings.upsert({
+        where: { restaurantId: record.restaurantId },
+        create: {
+          restaurantId: record.restaurantId,
+          subscriptionPlan: 'PREMIUM',
+          subscriptionStatus: 'ACTIVE',
+          billingCycle,
+          renewalDate: nextRenewal,
+        },
+        update: {
+          subscriptionPlan: 'PREMIUM',
+          subscriptionStatus: 'ACTIVE',
+          billingCycle,
+          renewalDate: nextRenewal,
+        },
+      });
+    }
+
+    const updatedRecord = await tx.billingRecord.update({
+      where: { id: recordId },
+      data: {
+        status: input.action === 'APPROVE' ? 'ACTIVE' : 'REJECTED',
+        description: input.note
+          ? `${record.description} · ${input.note}`
+          : record.description,
+      },
+    });
+
+    return updatedRecord;
+  });
+}
+
 export async function createSupportTicket(
   restaurantId: string,
   input: { subject: string; category: string; message: string },

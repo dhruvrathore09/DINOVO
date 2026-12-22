@@ -105,4 +105,59 @@ export const menuService = {
       method: 'DELETE',
     });
   },
+
+  clearWholeMenu() {
+    return apiRequest<{
+      message: string;
+      deletedCategories: number;
+      deletedItems: number;
+    }>('/api/dashboard/menu', {
+      method: 'DELETE',
+    });
+  },
+
+  aiExtractMenu(payload: {
+    imageBase64?: string;
+    mimeType?: 'image/jpeg' | 'image/png' | 'image/webp';
+    rawText?: string;
+  }) {
+    return apiRequest<{
+      source: 'gemini-flash' | 'ocr-parser' | 'smart-text-parser';
+      model: string;
+      categories: Array<{
+        name: string;
+        items: Array<{
+          name: string;
+          description: string | null;
+          price: number;
+          isVeg: boolean;
+        }>;
+      }>;
+    }>('/api/dashboard/menu/ai-extract', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  aiImportMenu(
+    categories: Array<{
+      name: string;
+      items: Array<{
+        name: string;
+        description: string | null;
+        price: number;
+        isVeg: boolean;
+      }>;
+    }>
+  ) {
+    return apiRequest<{
+      message: string;
+      categoriesCreated: number;
+      itemsCreated: number;
+      skippedDuplicates: number;
+    }>('/api/dashboard/menu/ai-import', {
+      method: 'POST',
+      body: JSON.stringify({ categories }),
+    });
+  },
 };

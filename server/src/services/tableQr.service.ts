@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import PDFDocument from 'pdfkit';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { HttpError } from '../lib/httpError.js';
+import { FREE_MAX_TABLES, getRestaurantPlan } from '../lib/plan.js';
 import { decryptQrToken, encryptQrToken, generateRawQrToken, hashQrToken } from '../lib/qrCrypto.js';
 import type { CreateTableInput, UpdateTableInput } from '../validators/table.validator.js';
 
@@ -88,16 +89,19 @@ export async function listTablesWithQr(
     throw new HttpError(404, 'Restaurant not found.');
   }
 
-  const tables = await db.restaurantTable.findMany({
-    where: { restaurantId },
-    orderBy: [{ isActive: 'desc' }, { createdAt: 'asc' }],
-    include: {
-      qrTokens: {
-        orderBy: { createdAt: 'desc' },
-        take: 2,
+  const [tables, plan] = await Promise.all([
+    db.restaurantTable.findMany({
+      where: { restaurantId },
+      orderBy: [{ isActive: 'desc' }, { createdAt: 'asc' }],
+      include: {
+        qrTokens: {
+          orderBy: { createdAt: 'desc' },
+          take: 2,
+        },
       },
-    },
-  });
+    }),
+    getRestaurantPlan(restaurantId, db),
+  ]);
 
   return {
     restaurant: {
@@ -107,6 +111,8 @@ export async function listTablesWithQr(
       orderingMode: restaurant.orderingMode,
       generalQrUrl: buildGeneralMenuUrl(clientBaseUrl, restaurant.slug),
     },
+    planTier: plan.planTier,
+    maxTables: plan.planTier === 'PRO' ? null : FREE_MAX_TABLES,
     tables: tables.map((t) => mapTableView(t, restaurant.slug, clientBaseUrl, encryptionKey)),
   };
 }
@@ -124,6 +130,18 @@ export async function createTableWithQr(
   });
   if (!restaurant) {
     throw new HttpError(404, 'Restaurant not found.');
+  }
+
+  const [plan, currentCount] = await Promise.all([
+    getRestaurantPlan(restaurantId, db),
+    db.restaurantTable.count({ where: { restaurantId } }),
+  ]);
+
+  if (plan.planTier !== 'PRO' && currentCount >= FREE_MAX_TABLES) {
+    throw new HttpError(
+      403,
+      `Free plan includes up to ${FREE_MAX_TABLES} table QRs. Upgrade to Dinovo Pro for unlimited tables.`
+    );
   }
 
   const rawToken = generateRawQrToken();

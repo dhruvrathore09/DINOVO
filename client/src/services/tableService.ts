@@ -21,6 +21,8 @@ export interface TablesListResponse {
     orderingMode: OrderingMode;
     generalQrUrl: string;
   };
+  planTier?: 'FREE' | 'PRO';
+  maxTables?: number | null;
   tables: TableQrRecord[];
 }
 

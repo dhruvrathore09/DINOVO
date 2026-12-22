@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LandingPage } from './pages/LandingPage';
+import { ProUpgradePage } from './pages/ProUpgradePage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { DashboardLayout } from './layouts/DashboardLayout';
@@ -36,6 +37,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 
 function PublicOnlyAuthRoute({ children }: { children: ReactNode }) {
   const { owner, loading } = useAuth();
+  const [searchParams] = useSearchParams();
   if (loading) {
     return (
       <div
@@ -47,7 +49,9 @@ function PublicOnlyAuthRoute({ children }: { children: ReactNode }) {
     );
   }
   if (owner) {
-    return <Navigate to="/dashboard" replace />;
+    const nextParam = searchParams.get('next');
+    const safeNext = nextParam && nextParam.startsWith('/') ? nextParam : '/dashboard';
+    return <Navigate to={safeNext} replace />;
   }
   return <>{children}</>;
 }
@@ -58,6 +62,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/upgrade" element={<ProUpgradePage standalone />} />
           <Route path="/menu/:slug" element={<CustomerMenuPage />} />
 
           <Route
@@ -94,6 +99,7 @@ export function App() {
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="staff" element={<StaffPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="upgrade" element={<ProUpgradePage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

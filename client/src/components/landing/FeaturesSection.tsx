@@ -53,28 +53,24 @@ const FEATURES = [
 ];
 
 export function FeaturesSection() {
+  const handleCardMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--cx', `${Math.round(e.clientX - rect.left)}px`);
+    e.currentTarget.style.setProperty('--cy', `${Math.round(e.clientY - rect.top)}px`);
+  };
+
   return (
     <section
       id="features"
-      className="py-16 sm:py-22 px-4 sm:px-6 lg:px-8"
+      className="py-16 sm:py-22 px-5 sm:px-8 lg:px-10"
       style={{
         backgroundColor: '#FBF8EC',
         borderTop: '1px solid #DAC2B2',
         borderBottom: '1px solid #DAC2B2',
       }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1440px] mx-auto">
         <div className="max-w-2xl mx-auto text-center space-y-3">
-          <span
-            className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
-            style={{
-              backgroundColor: 'rgba(191, 137, 127, 0.2)',
-              color: '#3A3D3A',
-              border: '1px solid rgba(191, 137, 127, 0.4)',
-            }}
-          >
-            Features
-          </span>
           <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold text-[#3A3D3A]">
             Thoughtful Tools for{' '}
             <span className="italic font-normal" style={{ color: '#707B6D' }}>
@@ -82,8 +78,7 @@ export function FeaturesSection() {
             </span>
           </h2>
           <p className="text-sm sm:text-base leading-relaxed" style={{ color: '#707B6D' }}>
-            Placeholder overview of core Dinovo capabilities designed for cafés, family
-            restaurants, and modern dining spaces.
+            Core Dinovo capabilities built for cafés, family restaurants, and modern dining spaces.
           </p>
         </div>
 
@@ -94,16 +89,17 @@ export function FeaturesSection() {
             return (
               <article
                 key={item.title}
-                className="landing-card-pop rounded-3xl p-6 flex flex-col justify-between"
+                onMouseMove={handleCardMove}
+                className="landing-card-pop rounded-3xl p-6 flex flex-col justify-between cursor-default"
                 style={{
                   backgroundColor: '#F7F2E0',
                   border: '1px solid #DAC2B2',
                 }}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="relative z-10">
+                  <div className="mb-4">
                     <span
-                      className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
+                      className="feature-icon-box h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
                       style={{
                         backgroundColor: useSalmon
                           ? 'rgba(191, 137, 127, 0.22)'
@@ -113,21 +109,11 @@ export function FeaturesSection() {
                     >
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span
-                      className="rounded-full px-3 py-1 text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: 'rgba(218, 194, 178, 0.45)',
-                        color: '#3A3D3A',
-                      }}
-                    >
-                      {item.tag}
-                    </span>
                   </div>
-
                   <h3 className="font-fraunces text-xl font-semibold text-[#3A3D3A]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
+                  <p className="mt-2.5 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
                     {item.description}
                   </p>
                 </div>

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { HttpError } from '../lib/httpError.js';
+import { attachRestaurantPlan } from '../lib/plan.js';
 import type {
   UpdateAccountInput,
   UpdateOrderingModeInput,
@@ -17,11 +18,19 @@ export interface OverviewMetric {
 export async function getRestaurantById(restaurantId: string, db = defaultPrisma) {
   const restaurant = await db.restaurant.findUnique({
     where: { id: restaurantId },
+    include: {
+      settings: {
+        select: {
+          subscriptionPlan: true,
+          subscriptionStatus: true,
+        },
+      },
+    },
   });
   if (!restaurant) {
     throw new HttpError(404, 'Restaurant not found.');
   }
-  return restaurant;
+  return attachRestaurantPlan(restaurant);
 }
 
 export async function buildDashboardOverview(restaurantId: string, db = defaultPrisma) {

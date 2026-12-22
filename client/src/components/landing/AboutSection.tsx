@@ -1,136 +1,131 @@
-import { Check, Layers, Smartphone, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, HeartHandshake, ShieldCheck, Sparkles } from 'lucide-react';
+import { scrollToLandingSection } from './Navbar';
 
-const HIGHLIGHTS = [
-  'Replace costly menu reprints whenever seasonal dishes or prices change.',
-  'Run classic waiter-led service without extra counter hardware.',
-  'Turn on table-linked online ordering on the same QR stands when ready.',
+const PRINCIPLES = [
+  {
+    icon: HeartHandshake,
+    title: 'Hospitality First, Software Second',
+    description:
+      'Designed so traditional dining rooms keep personal waiter warmth while gaining modern QR convenience without extra counter hardware.',
+    useSalmon: false,
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Honest Numbers, Zero Guesswork',
+    description:
+      'Every order count, loyalty streak, and AI insight comes directly from your real restaurant records—never fabricated metrics.',
+    useSalmon: true,
+  },
+  {
+    icon: Sparkles,
+    title: 'Fast for Guests, Calm for Teams',
+    description:
+      'Diners open menus in seconds with offline access and zero app downloads, while owners update dishes or tables in a few clicks.',
+    useSalmon: false,
+  },
 ];
 
 export function AboutSection() {
+  const handleCardMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--cx', `${Math.round(e.clientX - rect.left)}px`);
+    e.currentTarget.style.setProperty('--cy', `${Math.round(e.clientY - rect.top)}px`);
+  };
+
   return (
     <section
       id="about-us"
-      className="py-16 sm:py-22 px-4 sm:px-6 lg:px-8"
-      style={{
-        backgroundColor: '#FBF8EC',
-        borderTop: '1px solid #DAC2B2',
-        borderBottom: '1px solid #DAC2B2',
-      }}
+      className="py-16 sm:py-24 px-5 sm:px-8 lg:px-10"
+      style={{ backgroundColor: '#F7F2E0' }}
     >
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-6 space-y-5">
-          <span
-            className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
-            style={{
-              backgroundColor: 'rgba(218, 194, 178, 0.5)',
-              color: '#3A3D3A',
-              border: '1px solid #DAC2B2',
-            }}
-          >
-            About Us
-          </span>
-
-          <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold leading-tight text-[#3A3D3A]">
-            Designed Around Real{' '}
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Left: Brand Mission & Closing Action */}
+        <div className="lg:col-span-6 space-y-6">
+          <h2 className="font-fraunces text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold leading-tight text-[#3A3D3A]">
+            Built for Warm Hospitality,{' '}
             <span className="italic font-normal" style={{ color: '#707B6D' }}>
-              Hospitality.
+              Not Complex Software.
             </span>
           </h2>
 
-          <p className="text-base leading-relaxed" style={{ color: '#707B6D' }}>
-            Every restaurant has its own rhythm. Dinovo brings digital menus, table QR
-            management, guest engagement, and insights into one calm platform—without forcing
-            traditional dining rooms into rigid software workflows.
-          </p>
+          <div className="space-y-4 text-sm sm:text-base leading-relaxed" style={{ color: '#707B6D' }}>
+            <p>
+              Independent cafés, neighborhood kitchens, and family restaurants shouldn&apos;t have
+              to pay for bulky hardware, reprint menus every season, or push guests to download an
+              app just to deliver a modern table experience.
+            </p>
+            <p>
+              We created Dinovo to bring smart QR menus, flexible waiter or online ordering, guest
+              rewards, and grounded insights together in one calm workspace—so your team can focus
+              on great food and genuine service.
+            </p>
+          </div>
 
-          <ul className="space-y-3 pt-1">
-            {HIGHLIGHTS.map((text) => (
-              <li key={text} className="flex items-start gap-3 text-sm text-[#3A3D3A]">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              to="/register"
+              className="pricing-cta inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full text-sm font-semibold shadow-md hover:opacity-90"
+              style={{
+                backgroundColor: '#3A3D3A',
+                color: '#F7F2E0',
+              }}
+            >
+              <span>Create Free Account</span>
+              <ArrowRight className="pricing-cta-arrow h-4 w-4" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => scrollToLandingSection('product-demo')}
+              className="inline-flex items-center justify-center min-h-[48px] px-6 rounded-full text-sm font-semibold cursor-pointer hover:bg-[#DAC2B2]/35"
+              style={{
+                border: '1.5px solid #3A3D3A',
+                color: '#3A3D3A',
+              }}
+            >
+              Try Product Demo
+            </button>
+          </div>
+        </div>
+
+        {/* Right: 3 Clean Principle Cards with Shared Tactile Hover Effects */}
+        <div className="lg:col-span-6 space-y-4">
+          {PRINCIPLES.map((item) => {
+            const Icon = item.icon;
+            return (
+              <article
+                key={item.title}
+                onMouseMove={handleCardMove}
+                className="landing-card-pop rounded-3xl p-6 flex items-start gap-4 cursor-default"
+                style={{
+                  backgroundColor: '#FBF8EC',
+                  border: '1px solid #DAC2B2',
+                }}
+              >
                 <span
-                  className="mt-0.5 h-5 w-5 rounded-full flex items-center justify-center shrink-0"
+                  className="feature-icon-box relative z-10 h-11 w-11 rounded-2xl flex items-center justify-center shrink-0 mt-0.5"
                   style={{
-                    backgroundColor: 'rgba(191, 137, 127, 0.25)',
+                    backgroundColor: item.useSalmon
+                      ? 'rgba(191, 137, 127, 0.22)'
+                      : 'rgba(112, 123, 109, 0.16)',
                     color: '#3A3D3A',
                   }}
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  <Icon className="h-5 w-5" />
                 </span>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
 
-        <div className="lg:col-span-6 space-y-4">
-          <div
-            className="rounded-3xl p-6"
-            style={{
-              backgroundColor: '#F7F2E0',
-              border: '1px solid #DAC2B2',
-            }}
-          >
-            <div className="flex items-center gap-3.5">
-              <span
-                className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-              >
-                <Users className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#707B6D]">
-                  Manual Mode
-                </p>
-                <h3 className="font-fraunces text-lg font-semibold text-[#3A3D3A]">
-                  Traditional Waiter Service
-                </h3>
-              </div>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
-              Guests scan the table stand to browse a clean digital menu and place their order
-              directly with your staff—zero extra POS setup needed.
-            </p>
-          </div>
-
-          <div
-            className="rounded-3xl p-6"
-            style={{
-              backgroundColor: '#F7F2E0',
-              border: '1px solid #DAC2B2',
-            }}
-          >
-            <div className="flex items-center gap-3.5">
-              <span
-                className="h-11 w-11 rounded-2xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: '#BF897F', color: '#F7F2E0' }}
-              >
-                <Smartphone className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#707B6D]">
-                  Online Mode
-                </p>
-                <h3 className="font-fraunces text-lg font-semibold text-[#3A3D3A]">
-                  Direct Table Ordering
-                </h3>
-              </div>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
-              Enable cart selection and table-tagged order submission on the exact same QR codes
-              whenever self-service fits your dining room.
-            </p>
-          </div>
-
-          <div
-            className="rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-semibold"
-            style={{
-              backgroundColor: 'rgba(112, 123, 109, 0.14)',
-              color: '#3A3D3A',
-              border: '1px solid rgba(112, 123, 109, 0.3)',
-            }}
-          >
-            <Layers className="h-4 w-4 shrink-0 text-[#707B6D]" />
-            Switch modes anytime from Settings without reprinting your table QR stands.
-          </div>
+                <div className="relative z-10 min-w-0">
+                  <h3 className="font-fraunces text-lg sm:text-xl font-semibold text-[#3A3D3A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed" style={{ color: '#707B6D' }}>
+                    {item.description}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

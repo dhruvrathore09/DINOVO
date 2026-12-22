@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { DinovoLogo } from '../../components/DinovoLogo';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +8,9 @@ import { authService } from '../../services/authService';
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextParam = searchParams.get('next');
+  const safeNext = nextParam && nextParam.startsWith('/') ? nextParam : '/dashboard';
   const { setSessionData } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -29,7 +32,7 @@ export function LoginPage() {
     try {
       const res = await authService.login({ identifier, password, rememberMe });
       setSessionData(res.owner, res.restaurant, res.restaurants);
-      navigate('/dashboard');
+      navigate(safeNext);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.details?.[0]?.message || err.message);
@@ -157,7 +160,11 @@ export function LoginPage() {
 
           <p className="mt-5 text-center text-sm" style={{ color: 'var(--dinovo-slate-blue)' }}>
             New to Dinovo?{' '}
-            <Link to="/register" className="font-semibold underline" style={{ color: 'var(--dinovo-navy)' }}>
+            <Link
+              to={nextParam ? `/register?next=${encodeURIComponent(safeNext)}` : '/register'}
+              className="font-semibold underline"
+              style={{ color: 'var(--dinovo-navy)' }}
+            >
               Register your restaurant
             </Link>
           </p>

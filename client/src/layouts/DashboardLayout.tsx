@@ -9,12 +9,14 @@ import {
   MessageSquare,
   QrCode,
   Settings,
+  Sparkles,
   UserCog,
   Users,
   X,
 } from 'lucide-react';
 import { DinovoLogo } from '../components/DinovoLogo';
 import { useAuth } from '../context/AuthContext';
+import { isProRestaurant } from '../lib/plan';
 
 const SIDEBAR_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -22,13 +24,14 @@ const SIDEBAR_ITEMS = [
   { to: '/dashboard/tables', label: 'Table Management', icon: QrCode },
   { to: '/dashboard/customers', label: 'Customer Management', icon: Users },
   { to: '/dashboard/reviews', label: 'Reviews & Feedback', icon: MessageSquare },
-  { to: '/dashboard/analytics', label: 'AI Analytics', icon: BarChart3 },
+  { to: '/dashboard/analytics', label: 'AI Analytics', icon: BarChart3, proBadge: true },
   { to: '/dashboard/staff', label: 'Staff Management', icon: UserCog },
   { to: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
 export function DashboardLayout() {
   const { owner, restaurant, logout } = useAuth();
+  const isPro = isProRestaurant(restaurant);
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -90,7 +93,12 @@ export function DashboardLayout() {
                 })}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1 truncate">{item.label}</span>
+                {item.proBadge && !isPro && (
+                  <span className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#BF897F]/25 text-[#DAC2B2]">
+                    Pro
+                  </span>
+                )}
               </NavLink>
             );
           })}
@@ -100,13 +108,38 @@ export function DashboardLayout() {
           className="p-4 space-y-3"
           style={{ borderTop: '1px solid rgba(218, 194, 178, 0.22)' }}
         >
+          {!isPro && (
+            <Link
+              to="/dashboard/upgrade"
+              onClick={() => setSidebarOpen(false)}
+              className="w-full flex items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: '#BF897F',
+                color: '#F7F2E0',
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Upgrade to Pro
+            </Link>
+          )}
           <div
             className="rounded-xl p-3"
             style={{ backgroundColor: 'rgba(247, 242, 224, 0.08)' }}
           >
-            <p className="text-[11px]" style={{ color: '#DAC2B2' }}>
-              Signed in owner
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px]" style={{ color: '#DAC2B2' }}>
+                Signed in owner
+              </p>
+              <span
+                className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                style={{
+                  backgroundColor: isPro ? 'rgba(191, 137, 127, 0.28)' : 'rgba(247, 242, 224, 0.14)',
+                  color: '#F7F2E0',
+                }}
+              >
+                {isPro ? 'PRO' : 'FREE'}
+              </span>
+            </div>
             <p className="text-sm font-semibold truncate mt-0.5 text-[#F7F2E0]">{owner?.name}</p>
             <p className="text-xs truncate opacity-75 text-[#F7F2E0]">{owner?.email}</p>
           </div>
@@ -155,6 +188,16 @@ export function DashboardLayout() {
                   ? 'Mode: Manual Ordering'
                   : 'Mode: Online Ordering'}
               </span>
+              <Link
+                to={isPro ? '/dashboard/upgrade' : '/dashboard/upgrade'}
+                className="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                style={{
+                  backgroundColor: isPro ? '#3A3D3A' : 'rgba(112, 123, 109, 0.18)',
+                  color: isPro ? '#F7F2E0' : '#3A3D3A',
+                }}
+              >
+                {isPro ? 'Pro Active' : 'Free Plan · Upgrade'}
+              </Link>
             </div>
           </div>
 

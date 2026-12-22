@@ -103,6 +103,15 @@
   font-family: var(--font-body);
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Anchor scroll offset for sticky header */
 .dinovo-landing section[id] {
   scroll-margin-top: 76px;
@@ -167,8 +176,75 @@
   transform: translate3d(0, -14px, 34px) rotateY(6deg) scale(1.06);
 }
 
-.group:hover .device-pop-stand {
+.group:hover .device-pop-stand,
+.device-pop-stand.device-highlighted {
   transform: translate3d(0, -12px, 30px) rotateY(-5deg) scale(1.07);
+}
+
+.device-pop-laptop.device-highlighted {
+  transform: translate3d(0, -10px, 28px) scale(1.04);
+}
+
+.device-pop-phone.device-highlighted {
+  transform: translate3d(0, -14px, 34px) rotateY(6deg) scale(1.06);
+}
+
+.dinovo-nav-link .nav-link-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dinovo-nav-link:hover .nav-link-line,
+.dinovo-nav-link:focus-visible .nav-link-line,
+.dinovo-nav-link.is-active .nav-link-line {
+  transform: scaleX(1);
+}
+
+/* Interactive Editorial Hero Headline Sheen (refined, non-bouncy) */
+.hero-phrase,
+.hero-phrase-accent {
+  display: inline-block;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-size: 240% 100%;
+  background-position: 100% 50%;
+  transition:
+    background-position 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 360ms ease,
+    letter-spacing 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-phrase {
+  background-image: linear-gradient(
+    112deg,
+    #3a3d3a 0%,
+    #6a5953 26%,
+    #bf897f 44%,
+    #707b6d 56%,
+    #3a3d3a 68%,
+    #3a3d3a 100%
+  );
+}
+
+.hero-phrase-accent {
+  background-image: linear-gradient(
+    112deg,
+    #9e685e 0%,
+    #bf897f 26%,
+    #e2c5b6 46%,
+    #707b6d 64%,
+    #707b6d 100%
+  );
+}
+
+.hero-phrase:hover,
+.hero-phrase-accent:hover {
+  background-position: 0% 50%;
+  letter-spacing: -0.01em;
+  filter: drop-shadow(0 8px 18px rgba(191, 137, 127, 0.2));
 }
 
 .hero-item-pop {
@@ -186,16 +262,92 @@
 }
 
 .landing-card-pop {
+  position: relative;
+  overflow: hidden;
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 260ms ease,
-    box-shadow 280ms ease;
+    box-shadow 300ms ease,
+    background-color 260ms ease;
+}
+
+.landing-card-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(191, 137, 127, 0.16),
+    transparent 65%
+  );
+  transition: opacity 280ms ease;
 }
 
 .landing-card-pop:hover {
-  transform: translateY(-5px);
+  transform: translateY(-7px);
   border-color: #bf897f !important;
-  box-shadow: 0 18px 34px -18px rgba(58, 61, 58, 0.28);
+  box-shadow: 0 22px 40px -18px rgba(58, 61, 58, 0.28);
+}
+
+.landing-card-pop:hover::before {
+  opacity: 1;
+}
+
+.landing-card-pop:hover .feature-icon-box {
+  background-color: #bf897f !important;
+  color: #f7f2e0 !important;
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.feature-icon-box {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+/* Flagship Pricing Cards Spotlight & Spring Lift */
+.pricing-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 340ms ease;
+}
+
+.pricing-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--px, 50%) var(--py, 50%),
+    rgba(191, 137, 127, 0.16),
+    transparent 65%
+  );
+  transition: opacity 300ms ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-8px);
+  border-color: #bf897f !important;
+  box-shadow: 0 28px 52px -22px rgba(58, 61, 58, 0.34);
+}
+
+.pricing-card:hover::before {
+  opacity: 1;
+}
+
+.pricing-cta-arrow {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pricing-cta:hover .pricing-cta-arrow {
+  transform: translateX(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -212,8 +364,14 @@
   .group:hover .device-pop-laptop,
   .group:hover .device-pop-phone,
   .group:hover .device-pop-stand,
+  .device-pop-laptop.device-highlighted,
+  .device-pop-phone.device-highlighted,
+  .device-pop-stand.device-highlighted,
   .hero-item-pop:hover,
-  .landing-card-pop:hover {
+  .landing-card-pop:hover,
+  .landing-card-pop:hover .feature-icon-box,
+  .pricing-card:hover,
+  .pricing-cta:hover .pricing-cta-arrow {
     transform: none !important;
   }
 

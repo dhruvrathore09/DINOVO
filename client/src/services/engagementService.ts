@@ -75,6 +75,8 @@ export const engagementService = {
       milestones: RewardMilestoneRecord[];
       redemptions: RedemptionRecord[];
       customers: CustomerRecord[];
+      customerDirectoryLocked?: boolean;
+      totalTrackedCustomers?: number;
     }>('/api/dashboard/customers');
   },
 

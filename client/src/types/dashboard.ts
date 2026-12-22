@@ -24,6 +24,9 @@ export interface Restaurant {
   socialLinks: Record<string, string> | null;
   status: RestaurantStatus;
   orderingMode: OrderingMode;
+  subscriptionPlan?: 'FREE_TRIAL' | 'BASIC' | 'PREMIUM';
+  subscriptionStatus?: string;
+  planTier?: 'FREE' | 'PRO';
   createdAt: string;
   updatedAt: string;
 }

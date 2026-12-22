@@ -6,8 +6,10 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
+import { AiMenuExtractorModal } from '../../components/AiMenuExtractorModal';
 import { ApiError } from '../../services/api';
 import {
   menuService,
@@ -62,6 +64,9 @@ export function MenuPage() {
 
   // Collapse toggle per category (all expanded by default)
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+  const [showAiExtractor, setShowAiExtractor] = useState(false);
+  const [confirmClearMenu, setConfirmClearMenu] = useState(false);
+  const [clearingMenu, setClearingMenu] = useState(false);
 
   const load = async () => {
     try {
@@ -258,6 +263,24 @@ export function MenuPage() {
 
   const toggleCollapse = (categoryId: string) => {
     setCollapsedCategories((prev) => ({ ...prev, [categoryId]: !prev[categoryId] }));
+  };
+
+  const handleClearFullMenu = async () => {
+    setError('');
+    setFeedback('');
+    setClearingMenu(true);
+    try {
+      const res = await menuService.clearWholeMenu();
+      resetCategoryForm();
+      resetDishForm();
+      setConfirmClearMenu(false);
+      setFeedback(res.message);
+      await load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to clear menu.');
+    } finally {
+      setClearingMenu(false);
+    }
   };
 
   const itemsByCategory = useMemo(() => {
@@ -549,16 +572,101 @@ export function MenuPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openNewCategoryForm}
-          className="inline-flex items-center gap-2 self-start rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
-          style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
-        >
-          <FolderPlus className="h-4 w-4" />
-          New Category
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {(categories.length > 0 || items.length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setFeedback('');
+                setConfirmClearMenu((prev) => !prev);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer transition-colors hover:bg-[#BF897F]/20"
+              style={{
+                backgroundColor: '#FBF8EC',
+                color: '#3A3D3A',
+                border: '1px solid rgba(191, 137, 127, 0.7)',
+              }}
+            >
+              <Trash2 className="h-4 w-4 text-[#BF897F]" />
+              Remove Full Menu
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowAiExtractor(true)}
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer transition-colors hover:bg-[#DAC2B2]/35"
+            style={{
+              backgroundColor: '#FBF8EC',
+              color: '#3A3D3A',
+              border: '1.5px solid #BF897F',
+            }}
+          >
+            <Sparkles className="h-4 w-4 text-[#BF897F]" />
+            AI Extract Menu
+          </button>
+
+          <button
+            type="button"
+            onClick={openNewCategoryForm}
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
+            style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
+          >
+            <FolderPlus className="h-4 w-4" />
+            New Category
+          </button>
+        </div>
       </div>
+
+      {confirmClearMenu && (
+        <div
+          role="alert"
+          className="rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style={{
+            backgroundColor: 'rgba(191, 137, 127, 0.18)',
+            border: '1.5px solid #BF897F',
+            color: '#3A3D3A',
+          }}
+        >
+          <div className="text-xs sm:text-sm">
+            <p className="font-bold">Remove your entire current menu?</p>
+            <p className="text-xs mt-0.5" style={{ color: '#707B6D' }}>
+              This deletes all {categories.length} category(s) and {items.length} dish(es). Past
+              order receipts remain preserved.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={clearingMenu}
+              onClick={() => setConfirmClearMenu(false)}
+              className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+              style={{ border: '1px solid #DAC2B2', backgroundColor: '#FBF8EC' }}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={clearingMenu}
+              onClick={() => void handleClearFullMenu()}
+              className="rounded-full px-4 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+              style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+            >
+              {clearingMenu ? 'Removing...' : 'Yes, Remove Full Menu'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <AiMenuExtractorModal
+        open={showAiExtractor}
+        onClose={() => setShowAiExtractor(false)}
+        onImported={async (msg) => {
+          setFeedback(msg);
+          await load();
+        }}
+      />
 
       {feedback && (
         <div

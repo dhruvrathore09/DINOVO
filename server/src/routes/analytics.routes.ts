@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { requireProPlan } from '../lib/plan.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import {
   buildRestaurantAnalytics,
@@ -22,6 +23,7 @@ const periodSchema = z
 
 analyticsRouter.get('/analytics', async (req, res, next) => {
   try {
+    await requireProPlan(req.auth!.restaurantId, 'AI Business Analytics');
     const days = periodSchema.parse(req.query.days) as AnalyticsPeriodDays;
     const data = await buildRestaurantAnalytics(req.auth!.restaurantId, days);
     res.json(data);
@@ -32,6 +34,7 @@ analyticsRouter.get('/analytics', async (req, res, next) => {
 
 analyticsRouter.post('/analytics/ai-summary', async (req, res, next) => {
   try {
+    await requireProPlan(req.auth!.restaurantId, 'AI Performance Brief');
     const days = periodSchema.parse(req.body?.days) as AnalyticsPeriodDays;
     const data = await generateAiBusinessSummary(req.auth!.restaurantId, days);
     res.json(data);

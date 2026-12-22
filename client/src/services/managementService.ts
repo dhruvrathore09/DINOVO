@@ -286,6 +286,56 @@ export const managementService = {
     });
   },
 
+  getProPaymentStatus() {
+    return apiRequest<{ latestRequest: BillingRecordItem | null }>(
+      '/api/dashboard/billing/pro-status'
+    );
+  },
+
+  proCheckout(payload: {
+    billingCycle: 'MONTHLY' | 'ANNUAL';
+    utrNumber: string;
+    payerUpiId?: string | null;
+    billingName: string;
+    gstin?: string | null;
+  }) {
+    return apiRequest<{
+      pendingVerification: boolean;
+      message: string;
+      settings: RestaurantSettingsRecord;
+      billingRecord: BillingRecordItem;
+    }>('/api/dashboard/billing/pro-checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  listAdminProRequests() {
+    return apiRequest<{
+      requests: Array<
+        BillingRecordItem & {
+          restaurant: {
+            id: string;
+            name: string;
+            slug: string;
+            owner: { name: string; email: string };
+            settings: { subscriptionPlan: string; subscriptionStatus: string } | null;
+          };
+        }
+      >;
+    }>('/api/dashboard/admin/pro-requests');
+  },
+
+  decideAdminProRequest(id: string, payload: { action: 'APPROVE' | 'REJECT'; note?: string | null }) {
+    return apiRequest<{ message: string; billingRecord: BillingRecordItem }>(
+      `/api/dashboard/admin/pro-requests/${id}/decision`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
   submitSupportTicket(payload: {
     subject: string;
     category: 'MENU_QR' | 'ORDERING' | 'OFFLINE' | 'LOYALTY' | 'BILLING' | 'OTHER';

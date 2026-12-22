@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import {
+  clearRestaurantMenu,
   createCategory,
   createMenuItem,
   deleteCategory,
@@ -10,9 +11,12 @@ import {
   updateCategory,
   updateMenuItem,
 } from '../services/menu.service.js';
+import { extractMenuFromPaper, importExtractedMenu } from '../services/aiMenuExtract.service.js';
 import {
   createCategorySchema,
   createMenuItemSchema,
+  extractMenuSchema,
+  importExtractedMenuSchema,
   updateCategorySchema,
   updateMenuItemSchema,
 } from '../validators/menu.validator.js';
@@ -92,6 +96,43 @@ menuRouter.delete('/menu-items/:id', async (req, res, next) => {
   try {
     await deleteMenuItem(req.auth!.restaurantId, req.params.id);
     res.json({ message: 'Food item deleted.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+menuRouter.delete('/menu', async (req, res, next) => {
+  try {
+    const result = await clearRestaurantMenu(req.auth!.restaurantId);
+    res.json({
+      message: `Removed ${result.deletedCategories} category(s) and ${result.deletedItems} dish(es) from your menu.`,
+      ...result,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+menuRouter.post('/menu/ai-extract', async (req, res, next) => {
+  try {
+    const input = extractMenuSchema.parse(req.body);
+    const result = await extractMenuFromPaper(input);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+menuRouter.post('/menu/ai-import', async (req, res, next) => {
+  try {
+    const input = importExtractedMenuSchema.parse(req.body);
+    const summary = await importExtractedMenu(req.auth!.restaurantId, input.categories);
+    res.status(201).json({
+      message: `Imported ${summary.itemsCreated} dish(es) across ${summary.categoriesCreated} new category(s)${
+        summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplicate skipped)` : ''
+      }.`,
+      ...summary,
+    });
   } catch (err) {
     next(err);
   }

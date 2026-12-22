@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Navbar, scrollToLandingSection } from '../components/landing/Navbar';
 import { HeroSection } from '../components/landing/HeroSection';
 import { FeaturesSection } from '../components/landing/FeaturesSection';
@@ -12,10 +13,18 @@ import { PlaceholderModal, type PlaceholderContext } from '../components/Placeho
 
 export function LandingPage() {
   const navigate = useNavigate();
+  const { owner } = useAuth();
   const [modalContext, setModalContext] = useState<PlaceholderContext | null>(null);
 
   const goLogin = () => navigate('/login');
   const goRegister = () => navigate('/register');
+  const handleSelectPlan = (planName: string) => {
+    if (planName.toLowerCase() === 'pro') {
+      navigate(owner ? '/dashboard/upgrade' : '/upgrade');
+      return;
+    }
+    navigate('/register');
+  };
 
   const openFooterPlaceholder = (topic: 'contact' | 'support' | 'privacy' | 'terms' | 'social') => {
     const map: Record<typeof topic, PlaceholderContext> = {
@@ -61,9 +70,9 @@ export function LandingPage() {
         <HeroSection onGetStarted={goRegister} />
         <FeaturesSection />
         <HowItWorksSection />
-        <AboutSection />
         <DemoSection />
-        <PricingSection onSelectPlan={goRegister} />
+        <PricingSection onSelectPlan={handleSelectPlan} />
+        <AboutSection />
       </main>
 
       <Footer onOpenPlaceholder={openFooterPlaceholder} />

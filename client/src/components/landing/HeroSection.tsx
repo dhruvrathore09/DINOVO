@@ -25,6 +25,8 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const [sceneScale, setSceneScale] = useState(1);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [spotPos, setSpotPos] = useState({ x: 74, y: 48 });
+  const [hoveredHeadline, setHoveredHeadline] = useState<'owner' | 'guest' | null>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
       if (!availableWidth) return;
       const widthScale = availableWidth / SCENE_BASE_WIDTH;
       const isShortDesktop = window.innerWidth >= 1024 && window.innerHeight <= 800;
-      const maxScale = isShortDesktop ? 0.98 : 1.06;
+      const maxScale = isShortDesktop ? 1.04 : window.innerWidth >= 1440 ? 1.24 : 1.15;
       setSceneScale(Math.max(0.44, Math.min(maxScale, widthScale)));
     };
 
@@ -64,16 +66,21 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
     if (!finePointer) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
+    const pctX = ((e.clientX - rect.left) / rect.width) * 100;
+    const pctY = ((e.clientY - rect.top) / rect.height) * 100;
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setSpotPos({ x: Number(pctX.toFixed(1)), y: Number(pctY.toFixed(1)) });
     setTilt({
-      x: Number((-ny * 4).toFixed(2)),
-      y: Number((nx * 5.5).toFixed(2)),
+      x: Number((-ny * 4.2).toFixed(2)),
+      y: Number((nx * 5.8).toFixed(2)),
     });
   };
 
   const handleMouseLeave = () => {
     setTilt({ x: 0, y: 0 });
+    setSpotPos({ x: 74, y: 48 });
+    setHoveredHeadline(null);
   };
 
   const scaledHeight = Math.round(SCENE_BASE_HEIGHT * sceneScale);
@@ -83,26 +90,34 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
       id="home"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-x-clip flex items-center min-h-[calc(100svh-72px)] py-8 sm:py-10 lg:py-6 px-4 sm:px-6 lg:px-8"
+      className="relative overflow-x-clip flex items-center min-h-[calc(100svh-72px)] py-6 sm:py-8 lg:py-4 px-5 sm:px-8 lg:px-10"
       style={{
-        background:
-          'radial-gradient(circle at 76% 48%, rgba(218, 194, 178, 0.28) 0%, rgba(247, 242, 224, 0) 56%), #F7F2E0',
+        background: `radial-gradient(circle at ${spotPos.x}% ${spotPos.y}%, rgba(191, 137, 127, 0.16) 0%, rgba(218, 194, 178, 0.24) 24%, rgba(247, 242, 224, 0) 58%), #F7F2E0`,
         color: '#3A3D3A',
       }}
     >
-
-      <div className="relative max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+      <div className="relative max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">
         {/* Left Column: Copy */}
         <div className="lg:col-span-5 space-y-4 sm:space-y-5 lg:pr-2">
-          <h1 className="font-fraunces text-[2.2rem] sm:text-5xl lg:text-[2.65rem] xl:text-[3.1rem] font-semibold leading-[1.08] tracking-tight text-[#3A3D3A]">
-            <span className="xl:whitespace-nowrap">Smarter Restaurants.</span>
-            <span className="block italic font-normal mt-1" style={{ color: '#707B6D' }}>
+          <h1 className="font-fraunces text-[2.45rem] sm:text-5xl lg:text-[3.05rem] xl:text-[3.55rem] 2xl:text-[3.85rem] font-semibold leading-[1.08] tracking-tight text-[#3A3D3A]">
+            <span
+              className="hero-phrase xl:whitespace-nowrap cursor-default pb-1"
+              onMouseEnter={() => setHoveredHeadline('owner')}
+              onMouseLeave={() => setHoveredHeadline(null)}
+            >
+              Smarter Restaurants.
+            </span>
+            <span
+              className="hero-phrase-accent block italic font-normal mt-0.5 cursor-default w-fit pb-1 pr-1"
+              onMouseEnter={() => setHoveredHeadline('guest')}
+              onMouseLeave={() => setHoveredHeadline(null)}
+            >
               Better Experiences.
             </span>
           </h1>
 
           <p
-            className="text-base sm:text-[17px] leading-relaxed max-w-lg"
+            className="text-base sm:text-lg leading-relaxed max-w-xl"
             style={{ color: '#3A3D3A' }}
           >
             Manage your restaurant digitally with smart QR menus, flexible ordering, customer
@@ -113,7 +128,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
             <button
               type="button"
               onClick={onGetStarted}
-              className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 rounded-full text-sm font-semibold cursor-pointer shadow-md hover:opacity-90"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 rounded-full text-sm font-semibold cursor-pointer shadow-md hover:opacity-90"
               style={{
                 backgroundColor: '#3A3D3A',
                 color: '#F7F2E0',
@@ -129,7 +144,7 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
                 e.preventDefault();
                 scrollToLandingSection('features');
               }}
-              className="inline-flex items-center justify-center min-h-[46px] px-7 rounded-full text-sm font-semibold hover:bg-[#DAC2B2]/35"
+              className="inline-flex items-center justify-center min-h-[48px] px-7 rounded-full text-sm font-semibold hover:bg-[#DAC2B2]/35"
               style={{
                 border: '1.5px solid #3A3D3A',
                 color: '#3A3D3A',
@@ -139,16 +154,21 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
             </a>
           </div>
 
-          <p className="text-xs sm:text-sm font-medium pt-1" style={{ color: '#707B6D' }}>
-            Built for traditional restaurants and modern dining experiences.
-          </p>
+          <div className="pt-1 space-y-1.5">
+            <p className="text-xs sm:text-sm font-medium" style={{ color: '#707B6D' }}>
+              Built for traditional restaurants and modern dining experiences.
+            </p>
+            <p className="text-xs font-semibold tracking-wide" style={{ color: '#3A3D3A' }}>
+              Smart Table QRs · Manual or Online Mode · Zero App Download
+            </p>
+          </div>
         </div>
 
         {/* Right Column: Spacious Single 3D Scene (QR Stand + Laptop + 9:16 Phone) */}
-        <div className="lg:col-span-7 flex justify-center w-full">
+        <div className="lg:col-span-7 flex justify-center lg:justify-end w-full">
           <div
             ref={stageContainerRef}
-            className="w-full max-w-[720px] flex justify-center items-center"
+            className="w-full max-w-[860px] flex justify-center items-center"
             style={{ height: `${scaledHeight}px` }}
           >
             <div
@@ -334,7 +354,11 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
                   className="hero-float-laptop group absolute left-[162px] top-[52px] w-[326px] cursor-pointer"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  <div className="device-pop device-pop-laptop">
+                  <div
+                    className={`device-pop device-pop-laptop ${
+                      hoveredHeadline === 'owner' ? 'device-highlighted' : ''
+                    }`}
+                  >
                     {/* Laptop Lid / Screen */}
                     <div
                       className="relative rounded-t-[16px] p-[9px] pb-[10px] transition-shadow duration-300 group-hover:shadow-[0_30px_54px_-12px_rgba(58,61,58,0.48)]"
@@ -513,7 +537,11 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
                   className="hero-float-stand group absolute left-[22px] bottom-[56px] w-[124px] cursor-pointer"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  <div className="device-pop device-pop-stand">
+                  <div
+                    className={`device-pop device-pop-stand ${
+                      hoveredHeadline === 'guest' ? 'device-highlighted' : ''
+                    }`}
+                  >
                     <div
                       className="rounded-2xl p-3 text-center transition-all duration-300 group-hover:border-[#BF897F] group-hover:shadow-[-14px_24px_34px_-10px_rgba(58,61,58,0.42)]"
                       style={{
@@ -576,7 +604,9 @@ export function HeroSection({ onGetStarted }: HeroSectionProps) {
                   style={{ transformStyle: 'preserve-3d' }}
                 >
                   <div
-                    className="device-pop device-pop-phone relative w-full h-full rounded-[24px] p-[5px] flex transition-shadow duration-300 group-hover:shadow-[20px_32px_50px_-10px_rgba(58,61,58,0.56)]"
+                    className={`device-pop device-pop-phone relative w-full h-full rounded-[24px] p-[5px] flex transition-shadow duration-300 group-hover:shadow-[20px_32px_50px_-10px_rgba(58,61,58,0.56)] ${
+                      hoveredHeadline === 'guest' ? 'device-highlighted' : ''
+                    }`}
                     style={{
                       backgroundColor: '#3A3D3A',
                       boxShadow:

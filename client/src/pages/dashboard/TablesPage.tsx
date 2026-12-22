@@ -12,6 +12,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ApiError } from '../../services/api';
+import { ProLockGate } from '../../components/ProLockGate';
+import { useAuth } from '../../context/AuthContext';
+import { FREE_MAX_TABLES, isProRestaurant } from '../../lib/plan';
 import {
   tableService,
   type TableQrRecord,
@@ -52,6 +55,7 @@ function openPrintWindow(restaurantName: string, title: string, url: string, con
 }
 
 export function TablesPage() {
+  const { restaurant: authRestaurant } = useAuth();
   const [data, setData] = useState<TablesListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -225,6 +229,9 @@ export function TablesPage() {
 
   const { restaurant, tables } = data;
   const activeCount = tables.filter((t) => t.isActive).length;
+  const isPro = data.planTier ? data.planTier === 'PRO' : isProRestaurant(authRestaurant);
+  const maxTables = data.maxTables ?? (isPro ? null : FREE_MAX_TABLES);
+  const reachedFreeLimit = !isPro && maxTables !== null && tables.length >= maxTables;
 
   return (
     <div className="space-y-6">
@@ -234,8 +241,9 @@ export function TablesPage() {
             Table Management &amp; QR Codes
           </h1>
           <p className="text-xs mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
-            One unique QR code per table ({activeCount} active). Works for both Manual Waiter and
-            Online Ordering modes without reprinting.
+            One unique QR code per table ({activeCount} active
+            {!isPro && maxTables !== null ? ` · ${tables.length}/${maxTables} on Free plan` : ''}).
+            Works for both Manual Waiter and Online Ordering modes without reprinting.
           </p>
         </div>
 
@@ -312,14 +320,26 @@ export function TablesPage() {
         </div>
         <button
           type="submit"
-          disabled={creating}
+          disabled={creating || reachedFreeLimit}
           className="inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
           style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
         >
           <Plus className="h-4 w-4" />
-          {creating ? 'Generating QR...' : 'Add Table + Generate QR'}
+          {creating
+            ? 'Generating QR...'
+            : reachedFreeLimit
+              ? `Free Limit Reached (${maxTables}/${maxTables})`
+              : 'Add Table + Generate QR'}
         </button>
       </form>
+
+      {reachedFreeLimit && (
+        <ProLockGate
+          compact
+          title="Free Plan Table Limit Reached (8 Tables)"
+          description="Your General Restaurant QR and existing 8 table QR codes remain active. Upgrade to Dinovo Pro to generate unlimited table QR stands across your entire dining space."
+        />
+      )}
 
       {/* Edit Modal */}
       {editingTable && (

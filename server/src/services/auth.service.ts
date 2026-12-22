@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { HttpError } from '../lib/httpError.js';
+import { attachRestaurantPlan } from '../lib/plan.js';
 import type { LoginInput, RegisterInput } from '../validators/auth.validator.js';
 
 export function slugifyRestaurantName(name: string): string {
@@ -73,7 +74,22 @@ export async function registerOwnerAndRestaurant(
       },
     });
 
-    return { owner, restaurant };
+    const settings = tx.restaurantSettings?.create
+      ? await tx.restaurantSettings.create({
+          data: {
+            restaurantId: restaurant.id,
+            subscriptionPlan: 'FREE_TRIAL',
+            subscriptionStatus: 'TRIALING',
+            billingCycle: 'MONTHLY',
+          },
+          select: {
+            subscriptionPlan: true,
+            subscriptionStatus: true,
+          },
+        })
+      : { subscriptionPlan: 'FREE_TRIAL', subscriptionStatus: 'TRIALING' };
+
+    return { owner, restaurant: attachRestaurantPlan({ ...restaurant, settings }) };
   });
 
   return created;
@@ -89,6 +105,14 @@ export async function authenticateOwner(input: LoginInput, db = defaultPrisma) {
     include: {
       restaurants: {
         orderBy: { createdAt: 'asc' },
+        include: {
+          settings: {
+            select: {
+              subscriptionPlan: true,
+              subscriptionStatus: true,
+            },
+          },
+        },
       },
     },
   });
@@ -107,6 +131,8 @@ export async function authenticateOwner(input: LoginInput, db = defaultPrisma) {
     throw new HttpError(403, 'No restaurant is associated with this owner account.');
   }
 
+  const restaurantsWithPlan = owner.restaurants.map((r) => attachRestaurantPlan(r));
+
   return {
     owner: {
       id: owner.id,
@@ -116,8 +142,8 @@ export async function authenticateOwner(input: LoginInput, db = defaultPrisma) {
       createdAt: owner.createdAt,
       updatedAt: owner.updatedAt,
     },
-    restaurant: primaryRestaurant,
-    restaurants: owner.restaurants,
+    restaurant: restaurantsWithPlan[0],
+    restaurants: restaurantsWithPlan,
   };
 }
 
@@ -137,6 +163,14 @@ export async function getOwnerSessionContext(
       updatedAt: true,
       restaurants: {
         orderBy: { createdAt: 'asc' },
+        include: {
+          settings: {
+            select: {
+              subscriptionPlan: true,
+              subscriptionStatus: true,
+            },
+          },
+        },
       },
     },
   });
@@ -145,7 +179,8 @@ export async function getOwnerSessionContext(
     throw new HttpError(401, 'Owner account not found.');
   }
 
-  const restaurant = owner.restaurants.find((r) => r.id === restaurantId);
+  const restaurantsWithPlan = owner.restaurants.map((r) => attachRestaurantPlan(r));
+  const restaurant = restaurantsWithPlan.find((r) => r.id === restaurantId);
   if (!restaurant) {
     throw new HttpError(403, 'Access denied for this restaurant.');
   }
@@ -160,6 +195,6 @@ export async function getOwnerSessionContext(
       updatedAt: owner.updatedAt,
     },
     restaurant,
-    restaurants: owner.restaurants,
+    restaurants: restaurantsWithPlan,
   };
 }

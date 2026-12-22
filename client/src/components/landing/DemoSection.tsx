@@ -268,18 +268,8 @@ export function DemoSection() {
       className="py-16 sm:py-22 px-4 sm:px-6 lg:px-8"
       style={{ backgroundColor: '#F7F2E0' }}
     >
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1320px] mx-auto">
         <div className="max-w-2xl mx-auto text-center space-y-3">
-          <span
-            className="inline-block rounded-full px-3.5 py-1 text-xs font-semibold tracking-wide"
-            style={{
-              backgroundColor: 'rgba(191, 137, 127, 0.2)',
-              color: '#3A3D3A',
-              border: '1px solid rgba(191, 137, 127, 0.4)',
-            }}
-          >
-            Interactive Owner &amp; Guest Sandbox
-          </span>
           <h2 className="font-fraunces text-3xl sm:text-4xl font-semibold text-[#3A3D3A]">
             Try the Owner Dashboard &amp;{' '}
             <span className="italic font-normal" style={{ color: '#707B6D' }}>
@@ -384,63 +374,86 @@ export function DemoSection() {
           </div>
         </div>
 
-        {/* Live Side-by-Side Workspace (Desktop) / Switched Pane (Mobile) */}
-        <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT: Owner Dashboard Sandbox */}
+        {/* Live Side-by-Side Device Mockups (Natural 16:10 MacBook + 9:16 iPhone) */}
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+          {/* LEFT: MacBook Frame Housing Owner Dashboard */}
           <div
-            className={`lg:col-span-7 rounded-3xl overflow-hidden shadow-sm ${
-              mobilePane === 'owner' ? 'block' : 'hidden lg:block'
+            className={`lg:col-span-8 flex justify-center ${
+              mobilePane === 'owner' ? 'flex' : 'hidden lg:flex'
             }`}
-            style={{
-              backgroundColor: '#F7F2E0',
-              border: '1px solid #DAC2B2',
-            }}
           >
-            {/* Simulated Browser Chrome + Owner Nav Tabs */}
-            <div
-              className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-              style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="font-logo text-lg tracking-wider">DINOVO</span>
-                <span
-                  className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
-                  style={{ backgroundColor: 'rgba(218, 194, 178, 0.2)', color: '#F7F2E0' }}
+            <div className="w-full max-w-[730px]">
+              {/* MacBook Lid (Slim Bezel + Top Notch + Bottom Chin) */}
+              <div className="mx-auto w-[95%]">
+                <div
+                  className="relative rounded-t-[20px] p-[7px] pb-[12px] shadow-2xl"
+                  style={{
+                    backgroundColor: '#1E201E',
+                    boxShadow:
+                      '0 26px 50px -18px rgba(58, 61, 58, 0.42), inset 0 1px 0 rgba(255,255,255,0.14)',
+                  }}
                 >
-                  Saffron Courtyard · Owner
-                </span>
-              </div>
+                  {/* Centered MacBook Webcam Notch */}
+                  <div
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[7px] z-20 h-[11px] w-16 rounded-b-[7px] flex items-center justify-center"
+                    style={{ backgroundColor: '#1E201E' }}
+                    aria-hidden="true"
+                  >
+                    <span className="h-1 w-1 rounded-full bg-[#4A4E4A]" />
+                  </div>
 
-              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Owner demo views">
-                {[
-                  { id: 'overview' as const, label: 'Dashboard', icon: LayoutDashboard },
-                  { id: 'menu' as const, label: 'Menu & Categories', icon: BookOpen },
-                  { id: 'tables' as const, label: 'Tables & QR', icon: QrCode },
-                ].map((nav) => {
-                  const Icon = nav.icon;
-                  const active = ownerView === nav.id;
-                  return (
-                    <button
-                      key={nav.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setOwnerView(nav.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{
-                        backgroundColor: active ? '#F7F2E0' : 'rgba(255,255,255,0.08)',
-                        color: active ? '#3A3D3A' : '#DAC2B2',
-                      }}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                      {nav.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                  {/* Laptop Screen (Fixed compact 16:10 height across all tabs) */}
+                  <div
+                    data-demo-laptop-screen="true"
+                    className="rounded-t-[13px] rounded-b-[4px] overflow-hidden flex flex-col min-h-[430px] lg:h-[455px]"
+                    style={{ backgroundColor: '#F7F2E0' }}
+                  >
+                  {/* Simulated Browser Chrome + Owner Nav Tabs */}
+                  <div
+                    className="shrink-0 px-4 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3"
+                    style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-logo text-lg tracking-wider">DINOVO</span>
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                        style={{ backgroundColor: 'rgba(218, 194, 178, 0.2)', color: '#F7F2E0' }}
+                      >
+                        Saffron Courtyard · Owner
+                      </span>
+                    </div>
 
-            <div className="p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Owner demo views">
+                      {[
+                        { id: 'overview' as const, label: 'Dashboard', icon: LayoutDashboard },
+                        { id: 'menu' as const, label: 'Menu & Categories', icon: BookOpen },
+                        { id: 'tables' as const, label: 'Tables & QR', icon: QrCode },
+                      ].map((nav) => {
+                        const Icon = nav.icon;
+                        const active = ownerView === nav.id;
+                        return (
+                          <button
+                            key={nav.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setOwnerView(nav.id)}
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                            style={{
+                              backgroundColor: active ? '#F7F2E0' : 'rgba(255,255,255,0.08)',
+                              color: active ? '#3A3D3A' : '#DAC2B2',
+                            }}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                            {nav.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="p-4 sm:p-5 flex-1 min-h-0 flex flex-col justify-between gap-4">
+                    <div className="no-scrollbar flex-1 min-h-0 overflow-y-auto space-y-4">
               {ownerView === 'overview' && (
                 <>
                   {/* 4 KPI Boxes matching real DashboardOverviewPage */}
@@ -629,11 +642,11 @@ export function DemoSection() {
               )}
 
               {ownerView === 'menu' && (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {/* Inline Quick Add Dish */}
                   <form
                     onSubmit={handleQuickAddDish}
-                    className="rounded-2xl bg-[#FBF8EC] p-4 space-y-3"
+                    className="rounded-2xl bg-[#FBF8EC] p-3 space-y-2"
                     style={{ border: '1px solid #DAC2B2' }}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -691,7 +704,7 @@ export function DemoSection() {
                     {dishes.map((dish) => (
                       <div
                         key={dish.id}
-                        className="px-4 py-2.5 flex items-center justify-between gap-3"
+                        className="px-3.5 py-2 flex items-center justify-between gap-3"
                         style={{ borderColor: 'rgba(218, 194, 178, 0.6)' }}
                       >
                         <div className="min-w-0">
@@ -768,10 +781,11 @@ export function DemoSection() {
                   </div>
                 </div>
               )}
+                    </div>
 
               {/* Helpful Bottom CTA inside Owner Sandbox */}
               <div
-                className="rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                className="shrink-0 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
                 style={{
                   backgroundColor: 'rgba(218, 194, 178, 0.28)',
                   border: '1px solid #DAC2B2',
@@ -790,49 +804,98 @@ export function DemoSection() {
                 </Link>
               </div>
             </div>
+            </div>
+            </div>
           </div>
 
-          {/* RIGHT: Live Guest QR Mobile Preview */}
+          {/* Sleek Brushed Metallic Laptop Base with Thumb Groove & Feet */}
+          <div className="w-full" aria-hidden="true">
+            <div
+              className="relative h-[13px] rounded-b-[10px] flex justify-center"
+              style={{
+                background:
+                  'linear-gradient(180deg, #DBD6CA 0%, #BEB8AB 60%, #989286 100%)',
+                boxShadow: '0 10px 20px -10px rgba(58, 61, 58, 0.35)',
+              }}
+            >
+              <div
+                className="h-[5px] w-16 rounded-b-md"
+                style={{ backgroundColor: '#A29C90' }}
+              />
+            </div>
+            <div className="px-6 flex justify-between">
+              <span className="h-[3px] w-8 rounded-b-sm bg-[#2D2F2D]" />
+              <span className="h-[3px] w-8 rounded-b-sm bg-[#2D2F2D]" />
+            </div>
+          </div>
+          </div>
+        </div>
+
+          {/* RIGHT: Sleek Thin-Bezel 9:16 iPhone Frame with Dynamic Island */}
           <div
-            className={`lg:col-span-5 flex justify-center ${
+            className={`lg:col-span-4 flex flex-col items-center ${
               mobilePane === 'guest' ? 'flex' : 'hidden lg:flex'
             }`}
           >
-            <div
-              className="w-full max-w-[360px] rounded-[2.2rem] p-3 shadow-xl"
-              style={{
-                backgroundColor: '#3A3D3A',
-                border: '1px solid rgba(58, 61, 58, 0.9)',
-              }}
-            >
-              {/* Speaker notch */}
-              <div className="mx-auto mb-2.5 h-1.5 w-16 rounded-full bg-white/20" />
+            <div className="relative w-full max-w-[310px]">
+              {/* Left Side Volume Buttons */}
+              <span
+                className="absolute -left-[2.5px] top-[76px] w-[2.5px] h-6 rounded-l-sm bg-[#464946]"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute -left-[2.5px] top-[110px] w-[2.5px] h-10 rounded-l-sm bg-[#464946]"
+                aria-hidden="true"
+              />
+              {/* Right Side Power Button */}
+              <span
+                className="absolute -right-[2.5px] top-[96px] w-[2.5px] h-12 rounded-r-sm bg-[#464946]"
+                aria-hidden="true"
+              />
 
-              {/* Phone Screen */}
+              {/* Outer Ultra-Thin Bezel */}
               <div
-                className="rounded-[1.6rem] overflow-hidden flex flex-col"
-                style={{ backgroundColor: '#F7F2E0', minHeight: '470px' }}
+                className="rounded-[2.6rem] p-[6px] shadow-2xl"
+                style={{
+                  backgroundColor: '#1E201E',
+                  boxShadow:
+                    '0 28px 48px -18px rgba(58, 61, 58, 0.45), inset 0 1px 1px rgba(255,255,255,0.2)',
+                }}
               >
-                {/* Restaurant Banner matching real CustomerMenuPage */}
-                <div className="px-4 py-3.5" style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}>
-                  <div className="flex items-center justify-between gap-2 text-[10px]">
-                    <span
-                      className="rounded-full px-2.5 py-0.5 font-semibold"
-                      style={{ backgroundColor: 'rgba(191, 137, 127, 0.28)', color: '#F7F2E0' }}
-                    >
-                      {activeTable.name} detected
-                    </span>
-                    <span className="text-[#DAC2B2]">
-                      {mode === 'ONLINE' ? 'Online Mode' : 'Manual Mode'}
-                    </span>
+                {/* Phone Screen (Clean 9:16 ratio) */}
+                <div
+                  className="relative rounded-[2.2rem] overflow-hidden flex flex-col"
+                  style={{ backgroundColor: '#F7F2E0', minHeight: '535px' }}
+                >
+                  {/* Dynamic Island Pill */}
+                  <div
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-2.5 z-20 h-[13px] w-[66px] rounded-full flex items-center justify-end pr-2"
+                    style={{ backgroundColor: '#181A18' }}
+                    aria-hidden="true"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#3A3D3A]" />
                   </div>
-                  <h3 className="font-fraunces text-lg font-semibold mt-2">Saffron Courtyard</h3>
-                </div>
+
+                  {/* Restaurant Banner matching real CustomerMenuPage */}
+                  <div className="px-4 pt-8 pb-3.5" style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}>
+                    <div className="flex items-center justify-between gap-2 text-[10px]">
+                      <span
+                        className="rounded-full px-2.5 py-0.5 font-semibold"
+                        style={{ backgroundColor: 'rgba(191, 137, 127, 0.28)', color: '#F7F2E0' }}
+                      >
+                        {activeTable.name} detected
+                      </span>
+                      <span className="text-[#DAC2B2]">
+                        {mode === 'ONLINE' ? 'Online Mode' : 'Manual Mode'}
+                      </span>
+                    </div>
+                    <h3 className="font-fraunces text-lg font-semibold mt-2">Saffron Courtyard</h3>
+                  </div>
 
                 {/* Filters */}
-                <div className="px-3.5 pt-3 pb-2 space-y-2">
+                <div className="px-3.5 pt-2.5 pb-1.5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                    <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
                       <button
                         type="button"
                         onClick={() => setSelectedCategory('ALL')}
@@ -878,7 +941,7 @@ export function DemoSection() {
                 </div>
 
                 {/* Guest Menu List (clean divided rows matching CustomerMenuPage) */}
-                <div className="px-3.5 pb-3 flex-1 space-y-3 overflow-y-auto max-h-[300px]">
+                <div className="no-scrollbar px-3.5 pb-2.5 flex-1 space-y-2.5 overflow-y-auto max-h-[370px]">
                   {lastPlacedRef && (
                     <div
                       className="rounded-xl px-3 py-2.5 text-xs"
@@ -1039,6 +1102,12 @@ export function DemoSection() {
                   )}
                 </div>
               </div>
+              </div>
+              <div
+                className="mx-auto mt-2 w-[78%] h-2.5 rounded-full blur-sm"
+                style={{ backgroundColor: 'rgba(58, 61, 58, 0.24)' }}
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>

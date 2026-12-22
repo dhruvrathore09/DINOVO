@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { HttpError } from '../lib/httpError.js';
+import { getRestaurantPlan } from '../lib/plan.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import {
   listRestaurantCustomers,
@@ -21,8 +22,17 @@ engagementRouter.use(requireAuth);
 
 engagementRouter.get('/customers', async (req, res, next) => {
   try {
-    const data = await listRestaurantCustomers(req.auth!.restaurantId);
-    res.json(data);
+    const [data, plan] = await Promise.all([
+      listRestaurantCustomers(req.auth!.restaurantId),
+      getRestaurantPlan(req.auth!.restaurantId),
+    ]);
+    const isPro = plan.planTier === 'PRO';
+    res.json({
+      ...data,
+      customers: isPro ? data.customers : [],
+      customerDirectoryLocked: !isPro,
+      totalTrackedCustomers: data.customers.length,
+    });
   } catch (err) {
     next(err);
   }

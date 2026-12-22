@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Check, Edit2, Plus, Tag, Ticket, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Edit2, Plus, Sparkles, Tag, Ticket, Trash2 } from 'lucide-react';
+import { ProLockGate } from '../../components/ProLockGate';
 import { useAuth } from '../../context/AuthContext';
+import { isProRestaurant, PRO_PRICING } from '../../lib/plan';
 import { ApiError } from '../../services/api';
 import {
   managementService,
@@ -15,7 +18,6 @@ type SettingsTab =
   | 'profile'
   | 'offers'
   | 'subscription'
-  | 'themes'
   | 'payments'
   | 'notifications'
   | 'tax'
@@ -24,30 +26,17 @@ type SettingsTab =
   | 'support'
   | 'ordering-mode';
 
-const SETTINGS_TABS: Array<{ id: SettingsTab; label: string }> = [
+const SETTINGS_TABS: Array<{ id: SettingsTab; label: string; proOnly?: boolean }> = [
   { id: 'profile', label: 'Restaurant Profile' },
   { id: 'ordering-mode', label: 'Ordering Mode' },
   { id: 'offers', label: 'Offers & Discounts' },
-  { id: 'themes', label: 'Themes & Appearance' },
-  { id: 'payments', label: 'Payment Settings' },
-  { id: 'tax', label: 'Tax & Invoice' },
-  { id: 'notifications', label: 'Notifications' },
+  { id: 'payments', label: 'Payment Settings', proOnly: true },
+  { id: 'tax', label: 'Tax & Invoice', proOnly: true },
+  { id: 'notifications', label: 'Notifications', proOnly: true },
   { id: 'qr', label: 'QR Code Settings' },
   { id: 'subscription', label: 'Subscription & Billing' },
   { id: 'account', label: 'Security & Account' },
-  { id: 'support', label: 'Help & Support' },
-];
-
-const THEME_PRESETS: Array<{
-  id: RestaurantSettingsRecord['themePreset'];
-  label: string;
-  primaryColor: string;
-  accentColor: string;
-}> = [
-  { id: 'dinovo-navy', label: 'Dinovo Pearl & Pewter', primaryColor: '#3A3D3A', accentColor: '#BF897F' },
-  { id: 'warm-espresso', label: 'Warm Espresso', primaryColor: '#2D1E17', accentColor: '#D4A373' },
-  { id: 'fresh-herbs', label: 'Fresh Herbs', primaryColor: '#1B4332', accentColor: '#74C69D' },
-  { id: 'royal-plum', label: 'Royal Plum', primaryColor: '#3C096C', accentColor: '#C18DB4' },
+  { id: 'support', label: 'Help & Support', proOnly: true },
 ];
 
 const HELP_FAQS = [
@@ -66,7 +55,8 @@ const HELP_FAQS = [
 ];
 
 export function SettingsPage() {
-  const { owner, restaurant, updateRestaurantState, updateOwnerState } = useAuth();
+  const { owner, restaurant, updateRestaurantState, updateOwnerState, refreshSession } = useAuth();
+  const isPro = isProRestaurant(restaurant);
   const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState('');
@@ -101,6 +91,10 @@ export function SettingsPage() {
   // Phase 6 Settings Bundle
   const [bundle, setBundle] = useState<SettingsBundleResponse | null>(null);
   const [bundleLoading, setBundleLoading] = useState(true);
+  const [adminProRequests, setAdminProRequests] = useState<
+    Awaited<ReturnType<typeof managementService.listAdminProRequests>>['requests']
+  >([]);
+  const isFounder = owner?.email?.toLowerCase() === 'dhruv034@gmail.com';
 
   // Offer Form state
   const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
@@ -128,12 +122,18 @@ export function SettingsPage() {
     try {
       const data = await managementService.getSettingsBundle();
       setBundle(data);
+      if (isFounder) {
+        managementService
+          .listAdminProRequests()
+          .then((r) => setAdminProRequests(r.requests))
+          .catch(() => {});
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load restaurant settings.');
     } finally {
       setBundleLoading(false);
     }
-  }, []);
+  }, [isFounder]);
 
   useEffect(() => {
     void loadSettingsBundle();
@@ -343,28 +343,6 @@ export function SettingsPage() {
     setBundle((prev) => (prev ? { ...prev, settings: { ...prev.settings, ...patch } } : prev));
   };
 
-  const handleSaveTheme = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!bundle) return;
-    clearStatus();
-    setSaving(true);
-    try {
-      const res = await managementService.updateTheme({
-        themePreset: bundle.settings.themePreset,
-        primaryColor: bundle.settings.primaryColor,
-        accentColor: bundle.settings.accentColor,
-        fontPreference: bundle.settings.fontPreference,
-        showFoodImages: bundle.settings.showFoodImages,
-      });
-      updateLocalSettings(res.settings);
-      setFeedback(res.message);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to update theme.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleSavePayments = async (e: FormEvent) => {
     e.preventDefault();
     if (!bundle) return;
@@ -471,9 +449,25 @@ export function SettingsPage() {
             }
           : prev
       );
+      await refreshSession();
       setFeedback(res.message);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update subscription plan.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAdminProDecision = async (recordId: string, action: 'APPROVE' | 'REJECT') => {
+    clearStatus();
+    setSaving(true);
+    try {
+      const res = await managementService.decideAdminProRequest(recordId, { action });
+      setFeedback(res.message);
+      const updatedList = await managementService.listAdminProRequests();
+      setAdminProRequests(updatedList.requests);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to update payment request.');
     } finally {
       setSaving(false);
     }
@@ -553,13 +547,18 @@ export function SettingsPage() {
                 clearStatus();
                 setActiveTab(tab.id);
               }}
-              className="shrink-0 text-left rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer transition"
+              className="shrink-0 text-left rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer transition flex items-center justify-between gap-2"
               style={{
                 backgroundColor: activeTab === tab.id ? 'var(--dinovo-navy)' : 'transparent',
                 color: activeTab === tab.id ? '#F7F2E0' : 'var(--dinovo-slate-blue)',
               }}
             >
-              {tab.label}
+              <span>{tab.label}</span>
+              {tab.proOnly && !isPro && (
+                <span className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#BF897F]/25 text-[#3A3D3A]">
+                  Pro
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -1058,129 +1057,112 @@ export function SettingsPage() {
                   </div>
                 )}
               </div>
+
+              {isFounder && (
+                <div
+                  className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
+                  style={{ border: '1.5px solid #BF897F' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                        Pro Payment Approvals (Admin)
+                      </h3>
+                      <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                        Verify incoming PhonePe UTR payments before activating Pro for a restaurant.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void managementService
+                          .listAdminProRequests()
+                          .then((r) => setAdminProRequests(r.requests))
+                      }
+                      className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{ border: '1px solid #DAC2B2', color: '#3A3D3A' }}
+                    >
+                      Refresh Requests
+                    </button>
+                  </div>
+
+                  {adminProRequests.length === 0 ? (
+                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      No Pro payment requests submitted yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {adminProRequests.map((reqItem) => {
+                        const isPending = reqItem.status === 'PENDING_VERIFICATION';
+                        return (
+                          <div
+                            key={reqItem.id}
+                            className="rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                            style={{ backgroundColor: 'var(--dinovo-surface)' }}
+                          >
+                            <div className="space-y-1">
+                              <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                                {reqItem.restaurant.name} ({reqItem.restaurant.owner.email}) ·{' '}
+                                {reqItem.amountLabel}
+                              </p>
+                              <p style={{ color: 'var(--dinovo-slate-blue)' }}>
+                                {reqItem.description}
+                              </p>
+                              <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                                Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
+                                <strong>{reqItem.status}</strong>
+                              </p>
+                            </div>
+
+                            {isPending && (
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => void handleAdminProDecision(reqItem.id, 'APPROVE')}
+                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                                  style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                                >
+                                  Accept &amp; Activate Pro
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => void handleAdminProDecision(reqItem.id, 'REJECT')}
+                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                                  style={{
+                                    border: '1px solid #BF897F',
+                                    color: '#3A3D3A',
+                                    backgroundColor: '#FBF8EC',
+                                  }}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          {activeTab === 'themes' && bundle && (
-            <form
-              onSubmit={handleSaveTheme}
-              className="rounded-xl bg-[#FBF8EC] p-6 space-y-5"
-              style={{ border: '1px solid var(--dinovo-border)' }}
-            >
-              <div>
-                <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                  Themes &amp; Appearance
-                </h2>
-                <p className="text-xs mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                  Customize your customer-facing digital menu header colours, typography, and food
-                  image visibility.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {THEME_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() =>
-                      updateLocalSettings({
-                        themePreset: preset.id,
-                        primaryColor: preset.primaryColor,
-                        accentColor: preset.accentColor,
-                      })
-                    }
-                    className="rounded-xl p-3.5 text-left flex items-center justify-between cursor-pointer"
-                    style={{
-                      border:
-                        bundle.settings.themePreset === preset.id
-                          ? '2px solid var(--dinovo-navy)'
-                          : '1px solid var(--dinovo-border)',
-                    }}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="h-5 w-5 rounded-full inline-block"
-                        style={{ backgroundColor: preset.primaryColor }}
-                      />
-                      <span
-                        className="h-5 w-5 rounded-full inline-block -ml-2"
-                        style={{ backgroundColor: preset.accentColor }}
-                      />
-                      <span className="text-xs font-semibold" style={{ color: 'var(--dinovo-navy)' }}>
-                        {preset.label}
-                      </span>
-                    </div>
-                    {bundle.settings.themePreset === preset.id && (
-                      <Check className="h-4 w-4" style={{ color: 'var(--dinovo-navy)' }} />
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-medium mb-1">Primary Colour</label>
-                  <input
-                    type="color"
-                    value={bundle.settings.primaryColor}
-                    onChange={(e) => updateLocalSettings({ primaryColor: e.target.value })}
-                    className="h-10 w-full rounded-xl cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Accent Colour</label>
-                  <input
-                    type="color"
-                    value={bundle.settings.accentColor}
-                    onChange={(e) => updateLocalSettings({ accentColor: e.target.value })}
-                    className="h-10 w-full rounded-xl cursor-pointer"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Menu Font Style</label>
-                  <select
-                    value={bundle.settings.fontPreference}
-                    onChange={(e) =>
-                      updateLocalSettings({
-                        fontPreference: e.target.value as RestaurantSettingsRecord['fontPreference'],
-                      })
-                    }
-                    className="w-full rounded-xl px-3 py-2 text-sm bg-[#FBF8EC]"
-                    style={{ border: '1px solid var(--dinovo-border-strong)' }}
-                  >
-                    <option value="modern">Modern Sans</option>
-                    <option value="classic">Classic Editorial</option>
-                    <option value="compact">Compact Clean</option>
-                  </select>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={bundle.settings.showFoodImages}
-                  onChange={(e) => updateLocalSettings({ showFoodImages: e.target.checked })}
-                />
-                <span>Display food images on customer menu cards</span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl px-4 py-2 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                style={{ backgroundColor: 'var(--dinovo-navy)', color: '#F7F2E0' }}
+          {activeTab === 'payments' &&
+            bundle &&
+            (!isPro ? (
+              <ProLockGate
+                title="Payment & UPI Settings Require Dinovo Pro"
+                description="Upgrade to Dinovo Pro to customize Pay-at-Counter vs Online Payment modes, configure your restaurant UPI VPA handle, and customize checkout payment instructions."
+              />
+            ) : (
+              <form
+                onSubmit={handleSavePayments}
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
+                style={{ border: '1px solid var(--dinovo-border)' }}
               >
-                {saving ? 'Saving...' : 'Save Appearance'}
-              </button>
-            </form>
-          )}
-
-          {activeTab === 'payments' && bundle && (
-            <form
-              onSubmit={handleSavePayments}
-              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
-              style={{ border: '1px solid var(--dinovo-border)' }}
-            >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Payment Settings
               </h2>
@@ -1245,15 +1227,22 @@ export function SettingsPage() {
               >
                 {saving ? 'Saving...' : 'Save Payment Settings'}
               </button>
-            </form>
-          )}
+              </form>
+            ))}
 
-          {activeTab === 'tax' && bundle && (
-            <form
-              onSubmit={handleSaveTax}
-              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
-              style={{ border: '1px solid var(--dinovo-border)' }}
-            >
+          {activeTab === 'tax' &&
+            bundle &&
+            (!isPro ? (
+              <ProLockGate
+                title="Tax & GST Invoice Settings Require Dinovo Pro"
+                description="Upgrade to Dinovo Pro to enable automatic GST / tax calculations on digital orders, set your GSTIN, and add custom invoice footer notes."
+              />
+            ) : (
+              <form
+                onSubmit={handleSaveTax}
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
+                style={{ border: '1px solid var(--dinovo-border)' }}
+              >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Tax &amp; Invoice Settings
               </h2>
@@ -1329,15 +1318,22 @@ export function SettingsPage() {
               >
                 {saving ? 'Saving...' : 'Save Tax Settings'}
               </button>
-            </form>
-          )}
+              </form>
+            ))}
 
-          {activeTab === 'notifications' && bundle && (
-            <form
-              onSubmit={handleSaveNotifications}
-              className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
-              style={{ border: '1px solid var(--dinovo-border)' }}
-            >
+          {activeTab === 'notifications' &&
+            bundle &&
+            (!isPro ? (
+              <ProLockGate
+                title="Notification Controls Require Dinovo Pro"
+                description="Upgrade to Dinovo Pro to configure real-time alerts for new digital orders, waiter call requests, guest reviews, and low-rating follow-up flags."
+              />
+            ) : (
+              <form
+                onSubmit={handleSaveNotifications}
+                className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
+                style={{ border: '1px solid var(--dinovo-border)' }}
+              >
               <h2 className="text-base font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Notification Settings
               </h2>
@@ -1389,8 +1385,8 @@ export function SettingsPage() {
               >
                 {saving ? 'Saving...' : 'Save Notifications'}
               </button>
-            </form>
-          )}
+              </form>
+            ))}
 
           {activeTab === 'qr' && bundle && (
             <form
@@ -1510,72 +1506,115 @@ export function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {(
-                    [
-                      {
-                        plan: 'FREE_TRIAL',
-                        title: 'Free Trial',
-                        priceLabel: '₹0 · Trial period',
-                        summary: 'Digital QR menus, categories, tables, and manual waiter mode.',
-                      },
-                      {
-                        plan: 'BASIC',
-                        title: 'Basic Plan',
-                        priceLabel: 'Configurable rate',
-                        summary: 'Adds loyalty streaks, reviews, offers, and staff records.',
-                      },
-                      {
-                        plan: 'PREMIUM',
-                        title: 'Premium Plan',
-                        priceLabel: 'Configurable rate',
-                        summary: 'Full online ordering, AI analytics, and multi-branch readiness.',
-                      },
-                    ] as const
-                  ).map((tier) => {
-                    const isCurrent = bundle.settings.subscriptionPlan === tier.plan;
-                    return (
-                      <div
-                        key={tier.plan}
-                        className="rounded-xl p-4 flex flex-col justify-between gap-4"
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Free Tier Card */}
+                  <div
+                    className="rounded-2xl p-5 flex flex-col justify-between gap-4"
+                    style={{
+                      border: !isPro
+                        ? '2px solid var(--dinovo-navy)'
+                        : '1px solid var(--dinovo-border)',
+                      backgroundColor: !isPro ? 'rgba(112, 123, 109, 0.12)' : '#FBF8EC',
+                    }}
+                  >
+                    <div>
+                      <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                        Free
+                      </p>
+                      <p
+                        className="text-xs font-semibold mt-1"
+                        style={{ color: 'var(--dinovo-slate-blue)' }}
+                      >
+                        ₹0 · Core Dining Forever
+                      </p>
+                      <p className="text-xs mt-2 leading-relaxed" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                        Menu &amp; categories, up to 8 table QRs + General QR, Manual &amp; Online
+                        ordering, loyalty &amp; coupons, reviews, and staff records.
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!isPro || saving}
+                      onClick={() =>
+                        handlePlanChange('FREE_TRIAL', bundle.settings.billingCycle)
+                      }
+                      className="w-full rounded-full px-4 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                      style={{
+                        backgroundColor: !isPro
+                          ? 'var(--dinovo-surface)'
+                          : 'var(--dinovo-navy)',
+                        color: !isPro ? 'var(--dinovo-navy)' : '#FBF8EC',
+                      }}
+                    >
+                      {!isPro ? 'Current Plan' : 'Switch to Free'}
+                    </button>
+                  </div>
+
+                  {/* Pro Tier Card */}
+                  <div
+                    className="rounded-2xl p-5 flex flex-col justify-between gap-4"
+                    style={{
+                      border: isPro
+                        ? '2px solid #BF897F'
+                        : '1.5px solid #BF897F',
+                      backgroundColor: isPro ? 'rgba(191, 137, 127, 0.12)' : '#FBF8EC',
+                    }}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                          Pro
+                        </p>
+                        <Sparkles className="h-4 w-4 text-[#BF897F]" />
+                      </div>
+                      <p
+                        className="text-xs font-semibold mt-1"
+                        style={{ color: '#BF897F' }}
+                      >
+                        {bundle.settings.billingCycle === 'ANNUAL'
+                          ? `${PRO_PRICING.ANNUAL.label} ${PRO_PRICING.ANNUAL.suffix} · ${PRO_PRICING.ANNUAL.badge}`
+                          : `${PRO_PRICING.MONTHLY.label} ${PRO_PRICING.MONTHLY.suffix}`}
+                      </p>
+                      <p className="text-xs mt-2 leading-relaxed" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                        Unlimited table QRs, Tax &amp; UPI controls, full Customer Directory,
+                        AI Business Analytics &amp; Briefs, notifications, and priority support.
+                      </p>
+                    </div>
+
+                    {isPro ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handlePlanChange('PREMIUM', bundle.settings.billingCycle)
+                        }
+                        disabled={saving}
+                        className="w-full rounded-full px-4 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
                         style={{
-                          border: isCurrent
-                            ? '2px solid var(--dinovo-navy)'
-                            : '1px solid var(--dinovo-border)',
-                          backgroundColor: isCurrent ? 'rgba(112, 123, 109, 0.12)' : '#FBF8EC',
+                          backgroundColor: '#3A3D3A',
+                          color: '#F7F2E0',
                         }}
                       >
-                        <div>
-                          <p className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                            {tier.title}
-                          </p>
-                          <p className="text-xs font-semibold mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                            {tier.priceLabel}
-                          </p>
-                          <p className="text-xs mt-2" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                            {tier.summary}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          disabled={isCurrent || saving}
-                          onClick={() =>
-                            handlePlanChange(tier.plan, bundle.settings.billingCycle)
-                          }
-                          className="w-full rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
-                          style={{
-                            backgroundColor: isCurrent
-                              ? 'var(--dinovo-surface)'
-                              : 'var(--dinovo-navy)',
-                            color: isCurrent ? 'var(--dinovo-navy)' : '#FBF8EC',
-                          }}
-                        >
-                          {isCurrent ? 'Current Plan' : `Switch to ${tier.title}`}
-                        </button>
-                      </div>
-                    );
-                  })}
+                        Pro Active · Update Billing Cycle
+                      </button>
+                    ) : (
+                      <Link
+                        to="/dashboard/upgrade"
+                        className="w-full rounded-full px-4 py-2.5 text-xs font-semibold text-center inline-flex items-center justify-center gap-1.5"
+                        style={{
+                          backgroundColor: '#BF897F',
+                          color: '#F7F2E0',
+                        }}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {bundle.billingRecords.some(
+                          (r) => r.plan === 'PREMIUM' && r.status === 'PENDING_VERIFICATION'
+                        )
+                          ? 'Payment Pending Verification'
+                          : 'Upgrade to Pro'}
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1614,6 +1653,96 @@ export function SettingsPage() {
                   </div>
                 )}
               </div>
+
+              {isFounder && (
+                <div
+                  className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
+                  style={{ border: '1.5px solid #BF897F' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                        Pro Payment Approvals (Admin)
+                      </h3>
+                      <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                        Verify incoming PhonePe UTR payments before activating Pro for a restaurant.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void managementService
+                          .listAdminProRequests()
+                          .then((r) => setAdminProRequests(r.requests))
+                      }
+                      className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                      style={{ border: '1px solid #DAC2B2', color: '#3A3D3A' }}
+                    >
+                      Refresh Requests
+                    </button>
+                  </div>
+
+                  {adminProRequests.length === 0 ? (
+                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      No Pro payment requests submitted yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {adminProRequests.map((reqItem) => {
+                        const isPending = reqItem.status === 'PENDING_VERIFICATION';
+                        return (
+                          <div
+                            key={reqItem.id}
+                            className="rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                            style={{ backgroundColor: 'var(--dinovo-surface)' }}
+                          >
+                            <div className="space-y-1">
+                              <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                                {reqItem.restaurant.name} ({reqItem.restaurant.owner.email}) ·{' '}
+                                {reqItem.amountLabel}
+                              </p>
+                              <p style={{ color: 'var(--dinovo-slate-blue)' }}>
+                                {reqItem.description}
+                              </p>
+                              <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                                Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
+                                <strong>{reqItem.status}</strong>
+                              </p>
+                            </div>
+
+                            {isPending && (
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => void handleAdminProDecision(reqItem.id, 'APPROVE')}
+                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                                  style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                                >
+                                  Accept &amp; Activate Pro
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={saving}
+                                  onClick={() => void handleAdminProDecision(reqItem.id, 'REJECT')}
+                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                                  style={{
+                                    border: '1px solid #BF897F',
+                                    color: '#3A3D3A',
+                                    backgroundColor: '#FBF8EC',
+                                  }}
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -1729,6 +1858,13 @@ export function SettingsPage() {
                 </div>
               </div>
 
+              {!isPro ? (
+                <ProLockGate
+                  compact
+                  title="Priority Support Tickets Require Dinovo Pro"
+                  description="All Free restaurants have access to our setup guides above. Upgrade to Dinovo Pro to submit tracked priority support requests directly from your dashboard."
+                />
+              ) : (
               <form
                 onSubmit={handleSubmitTicket}
                 className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
@@ -1817,6 +1953,7 @@ export function SettingsPage() {
                   </div>
                 )}
               </form>
+              )}
             </div>
           )}
         </div>

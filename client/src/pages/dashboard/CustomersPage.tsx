@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Award, Check, Flame, Plus, Search, Trash2, UserCheck } from 'lucide-react';
+import { ProLockGate } from '../../components/ProLockGate';
+import { useAuth } from '../../context/AuthContext';
+import { isProRestaurant } from '../../lib/plan';
 import { ApiError } from '../../services/api';
 import {
   engagementService,
@@ -10,7 +13,12 @@ import {
 } from '../../services/engagementService';
 
 export function CustomersPage() {
+  const { restaurant } = useAuth();
   const [customers, setCustomers] = useState<CustomerRecord[]>([]);
+  const [customerDirectoryLocked, setCustomerDirectoryLocked] = useState(
+    !isProRestaurant(restaurant)
+  );
+  const [totalTrackedCustomers, setTotalTrackedCustomers] = useState(0);
   const [config, setConfig] = useState<LoyaltyConfigRecord>({
     isEnabled: true,
     pointsPerVisit: 10,
@@ -42,6 +50,8 @@ export function CustomersPage() {
     try {
       const res = await engagementService.getCustomersAndLoyalty();
       setCustomers(res.customers);
+      setCustomerDirectoryLocked(Boolean(res.customerDirectoryLocked));
+      setTotalTrackedCustomers(res.totalTrackedCustomers ?? res.customers.length);
       setConfig(res.config);
       setMilestones(res.milestones);
       setRedemptions(res.redemptions);
@@ -247,6 +257,22 @@ export function CustomersPage() {
       </form>
 
       {/* Customer Directory + Detail */}
+      {customerDirectoryLocked ? (
+        <ProLockGate
+          title="Unlock Full Customer Directory & Visit Profiles"
+          description={
+            totalTrackedCustomers > 0
+              ? `${totalTrackedCustomers} guest profile(s) are already recorded via loyalty and QR ordering. Upgrade to Dinovo Pro to search full customer records, spend totals, visit streaks, and transaction ledgers.`
+              : 'Loyalty rules, visit verification, reward milestones, and coupon redemptions are included on Free. Upgrade to Dinovo Pro to access the searchable Customer Directory and guest spend profiles.'
+          }
+          features={[
+            'Search guests by code, name, or mobile number',
+            'Filter returning diners with 2+ visits',
+            'View per-guest spend totals & recent order history',
+            'Full loyalty point transaction audit log per diner',
+          ]}
+        />
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div
           className="lg:col-span-7 rounded-xl bg-[#FBF8EC] p-5 space-y-4"
@@ -395,6 +421,7 @@ export function CustomersPage() {
           )}
         </div>
       </div>
+      )}
 
       {/* Loyalty Rules & Reward Milestones */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

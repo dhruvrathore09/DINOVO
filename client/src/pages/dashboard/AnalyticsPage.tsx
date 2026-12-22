@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Clock, Info, Sparkles, Star, TrendingUp, Utensils } from 'lucide-react';
+import { ProLockGate } from '../../components/ProLockGate';
+import { useAuth } from '../../context/AuthContext';
+import { isProRestaurant, PRO_HIGHLIGHTS } from '../../lib/plan';
 import { ApiError } from '../../services/api';
 import {
   analyticsService,
@@ -10,18 +13,27 @@ import { restaurantService } from '../../services/restaurantService';
 import type { DashboardOverview, OverviewMetric } from '../../types/dashboard';
 
 export function AnalyticsPage() {
+  const { restaurant } = useAuth();
+  const isPro = isProRestaurant(restaurant);
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lockedByPlan, setLockedByPlan] = useState(false);
 
   const [aiLoading, setAiLoading] = useState(false);
   const [aiBrief, setAiBrief] = useState<AiSummaryResponse | null>(null);
 
   const loadAnalytics = useCallback(async (selectedDays: 7 | 30 | 90) => {
+    if (!isPro) {
+      setLockedByPlan(true);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError('');
+    setLockedByPlan(false);
     try {
       const [res, ov] = await Promise.all([
         analyticsService.getAnalytics(selectedDays),
@@ -30,11 +42,15 @@ export function AnalyticsPage() {
       setData(res);
       setOverview(ov);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to load analytics.');
+      if (err instanceof ApiError && err.status === 403) {
+        setLockedByPlan(true);
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Unable to load analytics.');
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isPro]);
 
   useEffect(() => {
     void loadAnalytics(days);
@@ -61,6 +77,26 @@ export function AnalyticsPage() {
             <div key={i} className="h-32 rounded-xl bg-[#DAC2B2]/45 animate-pulse" />
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (lockedByPlan || !isPro) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+            AI Business Analytics
+          </h1>
+          <p className="text-xs mt-1" style={{ color: 'var(--dinovo-slate-blue)' }}>
+            Revenue trends, peak ordering hours, and AI-generated operational insights.
+          </p>
+        </div>
+        <ProLockGate
+          title="Unlock AI Business Analytics & Performance Briefs"
+          description="Upgrade to Dinovo Pro to view 7-day, 30-day, and 90-day order and revenue charts, peak-hour dining patterns, popular dish rankings, and Gemini AI executive summaries."
+          features={PRO_HIGHLIGHTS.slice(3)}
+        />
       </div>
     );
   }

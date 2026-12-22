@@ -4,9 +4,9 @@ import { Menu, X } from 'lucide-react';
 export const LANDING_NAV_LINKS = [
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How It Works' },
-  { id: 'about-us', label: 'About Us' },
   { id: 'product-demo', label: 'Product Demo' },
   { id: 'pricing', label: 'Pricing' },
+  { id: 'about-us', label: 'About Us' },
 ] as const;
 
 interface NavbarProps {
@@ -79,7 +79,7 @@ export function Navbar({ onLogin, onGetStarted }: NavbarProps) {
         borderBottom: '1px solid #DAC2B2',
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-10 h-[72px] flex items-center justify-between gap-4">
         <a
           href="#home"
           onClick={(e) => {
@@ -89,7 +89,7 @@ export function Navbar({ onLogin, onGetStarted }: NavbarProps) {
             window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
           }}
           aria-label="DINOVO Home"
-          className="inline-flex items-center min-h-[44px] px-1 shrink-0"
+          className="inline-flex items-center min-h-[44px] px-1 shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF897F]/60"
         >
           <span
             className="font-logo text-[30px] sm:text-[32px] leading-none tracking-[0.06em]"
@@ -108,20 +108,18 @@ export function Navbar({ onLogin, onGetStarted }: NavbarProps) {
                 key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => handleNavClick(e, link.id)}
-                className="relative inline-flex items-center min-h-[44px] px-3 text-sm transition-colors"
-                style={{
-                  color: isActive ? '#3A3D3A' : '#707B6D',
-                  fontWeight: isActive ? 700 : 500,
-                }}
+                className={`dinovo-nav-link relative inline-flex items-center min-h-[44px] px-3 text-sm rounded-lg transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BF897F]/50 ${
+                  isActive
+                    ? 'is-active text-[#3A3D3A] font-bold'
+                    : 'text-[#707B6D] font-medium hover:text-[#3A3D3A]'
+                }`}
               >
                 {link.label}
-                {isActive && (
-                  <span
-                    className="absolute left-3 right-3 bottom-2 h-[2px] rounded-full"
-                    style={{ backgroundColor: '#BF897F' }}
-                    aria-hidden="true"
-                  />
-                )}
+                <span
+                  className="nav-link-line absolute left-3 right-3 bottom-2 h-[2px] rounded-full"
+                  style={{ backgroundColor: '#BF897F' }}
+                  aria-hidden="true"
+                />
               </a>
             );
           })}
