@@ -9,7 +9,9 @@ import {
   getSuperAdminOverview,
   pingFrontendTarget,
   superAdminSubscriptionSchema,
+  superAdminSupportStatusSchema,
   updateRestaurantSubscriptionBySuperAdmin,
+  updateSupportTicketStatusBySuperAdmin,
 } from '../services/superAdmin.service.js';
 
 export const superAdminRouter = Router();
@@ -81,6 +83,19 @@ superAdminRouter.post('/super-admin/pro-requests/:id/decision', async (req, res,
           ? 'Payment accepted and Dinovo Pro activated.'
           : 'Payment verification request rejected.',
       billingRecord,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+superAdminRouter.patch('/super-admin/support-tickets/:id', async (req, res, next) => {
+  try {
+    const { status } = superAdminSupportStatusSchema.parse(req.body);
+    const ticket = await updateSupportTicketStatusBySuperAdmin(req.params.id, status);
+    res.json({
+      message: `Ticket marked as ${status.replace('_', ' ')}.`,
+      ticket,
     });
   } catch (err) {
     next(err);

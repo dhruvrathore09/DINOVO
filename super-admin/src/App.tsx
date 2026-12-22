@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  Ticket,
   Trash2,
   X,
 } from 'lucide-react';
@@ -87,6 +88,7 @@ export function App() {
   // Filters
   const [search, setSearch] = useState('');
   const [planFilter, setPlanFilter] = useState<'ALL' | 'PRO' | 'FREE'>('ALL');
+  const [ticketFilter, setTicketFilter] = useState<'ALL' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'>('ALL');
 
   // Manage Plan Modal
   const [selectedCafe, setSelectedCafe] = useState<SuperAdminRestaurant | null>(null);
@@ -257,6 +259,24 @@ export function App() {
     }
   };
 
+  const handleTicketStatus = async (
+    ticketId: string,
+    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED'
+  ) => {
+    setSavingAction(true);
+    setError('');
+    setFeedback('');
+    try {
+      const res = await superAdminApi.updateSupportTicketStatus(ticketId, status);
+      setFeedback(res.message);
+      await loadOverview();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update support ticket.');
+    } finally {
+      setSavingAction(false);
+    }
+  };
+
   const filteredRestaurants = useMemo(() => {
     const list = overview?.restaurants ?? [];
     const q = search.trim().toLowerCase();
@@ -276,6 +296,12 @@ export function App() {
     () => (overview?.proRequests ?? []).filter((r) => r.status === 'PENDING_VERIFICATION'),
     [overview?.proRequests]
   );
+
+  const filteredTickets = useMemo(() => {
+    const list = overview?.supportTickets ?? [];
+    if (ticketFilter === 'ALL') return list;
+    return list.filter((t) => t.status === ticketFilter);
+  }, [overview?.supportTickets, ticketFilter]);
 
   if (authChecking) {
     return (
@@ -664,7 +690,7 @@ export function App() {
 
         {/* 2. SUMMARY COUNTS */}
         {overview && (
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {[
               { label: 'Total Hotels & Cafés', value: overview.summary.totalRestaurants },
               { label: 'Active Pro Plans', value: overview.summary.proCount, accent: '#BF897F' },
@@ -673,6 +699,11 @@ export function App() {
                 label: 'Pending PhonePe UTRs',
                 value: overview.summary.pendingApprovalsCount,
                 accent: overview.summary.pendingApprovalsCount > 0 ? '#BF897F' : undefined,
+              },
+              {
+                label: 'Open Support Issues',
+                value: overview.summary.openSupportTicketsCount,
+                accent: overview.summary.openSupportTicketsCount > 0 ? '#BF897F' : undefined,
               },
             ].map((card) => (
               <div
@@ -777,6 +808,154 @@ export function App() {
                           </button>
                         </div>
                       )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 3B. REPORTED ISSUES & SUPPORT TICKETS */}
+        {overview && (
+          <section
+            className="rounded-2xl bg-[#FBF8EC] p-5 space-y-4"
+            style={{
+              border:
+                overview.summary.openSupportTicketsCount > 0
+                  ? '1.5px solid #BF897F'
+                  : '1px solid #DAC2B2',
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-fraunces text-lg font-semibold flex items-center gap-2">
+                  <Ticket className="h-4 w-4 text-[#BF897F]" />
+                  Reported Issues &amp; Support Tickets ({overview.summary.openSupportTicketsCount}{' '}
+                  open)
+                </h2>
+                <p className="text-xs text-[#707B6D]">
+                  Support requests submitted from hotel/café dashboards.
+                </p>
+              </div>
+
+              <div
+                className="inline-flex rounded-full p-1 bg-[#F7F2E0]"
+                style={{ border: '1px solid #DAC2B2' }}
+              >
+                {(
+                  [
+                    { id: 'ALL', label: 'All' },
+                    { id: 'OPEN', label: 'Open' },
+                    { id: 'IN_PROGRESS', label: 'In Progress' },
+                    { id: 'RESOLVED', label: 'Resolved' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setTicketFilter(tab.id)}
+                    className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: ticketFilter === tab.id ? '#3A3D3A' : 'transparent',
+                      color: ticketFilter === tab.id ? '#F7F2E0' : '#707B6D',
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredTickets.length === 0 ? (
+              <p className="text-xs text-[#707B6D]">No support tickets match this filter.</p>
+            ) : (
+              <div className="space-y-2.5 max-h-96 overflow-y-auto no-scrollbar pr-0.5">
+                {filteredTickets.map((ticket) => {
+                  const isOpen = ticket.status !== 'RESOLVED';
+                  return (
+                    <div
+                      key={ticket.id}
+                      className="rounded-xl p-4 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
+                      style={{
+                        border: isOpen ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
+                      }}
+                    >
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-sm text-[#3A3D3A]">
+                            {ticket.subject}
+                          </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                            style={{
+                              backgroundColor: 'rgba(112, 123, 109, 0.16)',
+                              color: '#3A3D3A',
+                            }}
+                          >
+                            {ticket.category.replace('_', ' ')}
+                          </span>
+                          <span
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                            style={{
+                              backgroundColor:
+                                ticket.status === 'RESOLVED'
+                                  ? 'rgba(112, 123, 109, 0.16)'
+                                  : '#BF897F',
+                              color: ticket.status === 'RESOLVED' ? '#3A3D3A' : '#F7F2E0',
+                            }}
+                          >
+                            {ticket.status.replace('_', ' ')}
+                          </span>
+                        </div>
+
+                        <p className="text-[#3A3D3A] leading-relaxed">{ticket.message}</p>
+
+                        <p className="text-[11px] text-[#707B6D]">
+                          <strong className="text-[#3A3D3A]">{ticket.restaurant.name}</strong> ·{' '}
+                          {ticket.restaurant.owner.name} ({ticket.restaurant.owner.email}
+                          {ticket.restaurant.owner.mobile
+                            ? ` · ${ticket.restaurant.owner.mobile}`
+                            : ''}
+                          ) · {new Date(ticket.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {ticket.status !== 'IN_PROGRESS' && ticket.status !== 'RESOLVED' && (
+                          <button
+                            type="button"
+                            disabled={savingAction}
+                            onClick={() => void handleTicketStatus(ticket.id, 'IN_PROGRESS')}
+                            className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            style={{ border: '1px solid #DAC2B2', backgroundColor: '#FBF8EC' }}
+                          >
+                            Mark In Progress
+                          </button>
+                        )}
+                        {ticket.status !== 'RESOLVED' ? (
+                          <button
+                            type="button"
+                            disabled={savingAction}
+                            onClick={() => void handleTicketStatus(ticket.id, 'RESOLVED')}
+                            className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#BF897F]" />
+                            Mark Resolved
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={savingAction}
+                            onClick={() => void handleTicketStatus(ticket.id, 'OPEN')}
+                            className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            style={{ border: '1px solid #DAC2B2', backgroundColor: '#FBF8EC' }}
+                          >
+                            Reopen
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

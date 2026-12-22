@@ -17,6 +17,10 @@ export const superAdminSubscriptionSchema = z.object({
     .transform((v) => (v === '' ? null : v)),
 });
 
+export const superAdminSupportStatusSchema = z.object({
+  status: z.enum(['OPEN', 'IN_PROGRESS', 'RESOLVED']),
+});
+
 export type SuperAdminSubscriptionInput = z.infer<typeof superAdminSubscriptionSchema>;
 
 export async function getSuperAdminOverview(db = defaultPrisma) {
@@ -32,7 +36,7 @@ export async function getSuperAdminOverview(db = defaultPrisma) {
     dbLatencyMs = Math.round(performance.now() - dbStart);
   }
 
-  const [restaurants, totalOwners, totalOrders, proRequests] = await Promise.all([
+  const [restaurants, totalOwners, totalOrders, proRequests, supportTickets] = await Promise.all([
     db.restaurant.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
@@ -67,6 +71,20 @@ export async function getSuperAdminOverview(db = defaultPrisma) {
     db.owner.count(),
     db.order.count(),
     listProPaymentRequests(db),
+    db.supportTicket.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        restaurant: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            owner: { select: { name: true, email: true, mobile: true } },
+          },
+        },
+      },
+    }),
   ]);
 
   const mappedRestaurants = restaurants.map((r) => {
@@ -99,6 +117,9 @@ export async function getSuperAdminOverview(db = defaultPrisma) {
   const pendingApprovalsCount = proRequests.filter(
     (req) => req.status === 'PENDING_VERIFICATION'
   ).length;
+  const openSupportTicketsCount = supportTickets.filter(
+    (t) => t.status !== 'RESOLVED'
+  ).length;
 
   const memMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
 
@@ -125,9 +146,11 @@ export async function getSuperAdminOverview(db = defaultPrisma) {
       proCount,
       freeCount,
       pendingApprovalsCount,
+      openSupportTicketsCount,
     },
     restaurants: mappedRestaurants,
     proRequests,
+    supportTickets,
   };
 }
 
@@ -214,6 +237,24 @@ export async function updateRestaurantSubscriptionBySuperAdmin(
     });
 
     return { settings, billingRecord };
+  });
+}
+
+export async function updateSupportTicketStatusBySuperAdmin(
+  ticketId: string,
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED',
+  db = defaultPrisma
+) {
+  const existing = await db.supportTicket.findUnique({
+    where: { id: ticketId },
+    select: { id: true },
+  });
+  if (!existing) {
+    throw new HttpError(404, 'Support ticket not found.');
+  }
+  return db.supportTicket.update({
+    where: { id: ticketId },
+    data: { status },
   });
 }
 

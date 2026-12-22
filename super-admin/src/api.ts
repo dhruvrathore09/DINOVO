@@ -134,6 +134,22 @@ export interface SuperAdminProRequest {
   };
 }
 
+export interface SuperAdminSupportTicket {
+  id: string;
+  restaurantId: string;
+  subject: string;
+  category: string;
+  message: string;
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+  createdAt: string;
+  restaurant: {
+    id: string;
+    name: string;
+    slug: string;
+    owner: { name: string; email: string; mobile: string | null };
+  };
+}
+
 export interface SuperAdminOverviewResponse {
   systemHealth: {
     backend: {
@@ -157,9 +173,11 @@ export interface SuperAdminOverviewResponse {
     proCount: number;
     freeCount: number;
     pendingApprovalsCount: number;
+    openSupportTicketsCount: number;
   };
   restaurants: SuperAdminRestaurant[];
   proRequests: SuperAdminProRequest[];
+  supportTickets: SuperAdminSupportTicket[];
 }
 
 export interface FrontendPingResult {
@@ -220,6 +238,16 @@ export const superAdminApi = {
       {
         method: 'POST',
         body: JSON.stringify({ action }),
+      }
+    );
+  },
+
+  updateSupportTicketStatus(id: string, status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED') {
+    return adminRequest<{ message: string }>(
+      `/api/dashboard/super-admin/support-tickets/${id}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
       }
     );
   },
