@@ -1180,10 +1180,10 @@ export function CustomerMenuPage() {
       {/* 1. Reviews & Feedback Modal */}
       {activeModal === 'reviews' && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)', backdropFilter: 'blur(4px)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
+          <div className="w-full max-w-md min-w-0 rounded-2xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ border: '1px solid var(--dinovo-border)' }}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 Reviews &amp; Feedback
@@ -1317,18 +1317,18 @@ export function CustomerMenuPage() {
       {/* 2. Loyalty Points & Streaks Modal */}
       {activeModal === 'loyalty' && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)', backdropFilter: 'blur(4px)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+          <div className="w-full max-w-md min-w-0 rounded-2xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ border: '1px solid var(--dinovo-border)' }}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-fraunces text-xl font-semibold min-w-0 truncate" style={{ color: 'var(--dinovo-navy)' }}>
                 Loyalty Points &amp; Streaks
               </h2>
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="p-1 cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-[#DAC2B2]/35 cursor-pointer shrink-0"
                 aria-label="Close loyalty"
               >
                 <X className="h-5 w-5" />
@@ -1370,29 +1370,39 @@ export function CustomerMenuPage() {
                 )}
 
                 <div
-                  className="rounded-2xl p-4 space-y-2"
+                  className="rounded-2xl p-4 sm:p-5 space-y-3"
                   style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs opacity-80">Available Points</p>
-                      <p className="text-2xl font-extrabold">{loyaltyPortal.customer.loyaltyPoints}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] uppercase tracking-wider opacity-75">Available Points</p>
+                      <p className="font-fraunces text-3xl font-bold mt-0.5">
+                        {loyaltyPortal.customer.loyaltyPoints}
+                      </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs opacity-80">Guest Code</p>
-                      <p className="font-mono text-sm font-bold" style={{ color: 'var(--dinovo-powder-blue)' }}>
+                    <div className="text-right shrink-0">
+                      <p className="text-[11px] uppercase tracking-wider opacity-75">Guest Code</p>
+                      <p className="font-mono text-sm font-bold mt-1" style={{ color: '#BF897F' }}>
                         {loyaltyPortal.customer.guestCode}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 text-xs pt-1 opacity-90">
-                    <span className="inline-flex items-center gap-1">
-                      <Flame className="h-3.5 w-3.5" />
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium"
+                      style={{ backgroundColor: 'rgba(247, 242, 224, 0.1)' }}
+                    >
+                      <Flame className="h-3.5 w-3.5 text-[#BF897F]" />
                       Streak: {loyaltyPortal.customer.currentStreak} day(s)
                     </span>
-                    <span>Visits: {loyaltyPortal.customer.totalVisits}</span>
+                    <span
+                      className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium"
+                      style={{ backgroundColor: 'rgba(247, 242, 224, 0.1)' }}
+                    >
+                      Visits: {loyaltyPortal.customer.totalVisits}
+                    </span>
                   </div>
-                  <p className="text-[11px] opacity-75">
+                  <p className="text-[11px] opacity-75 leading-relaxed">
                     {loyaltyPortal.orderingMode === 'MANUAL'
                       ? 'Show your Guest Code to your waiter or cashier to verify visits.'
                       : 'Completed online orders earn points automatically.'}
@@ -1401,7 +1411,7 @@ export function CustomerMenuPage() {
 
                 {/* Reward Milestones */}
                 <div className="space-y-2">
-                  <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#707B6D' }}>
                     Available Rewards
                   </p>
                   {loyaltyPortal.milestones.length === 0 ? (
@@ -1409,87 +1419,97 @@ export function CustomerMenuPage() {
                       No reward milestones configured yet.
                     </p>
                   ) : (
-                    loyaltyPortal.milestones.map((m) => {
-                      const eligible = loyaltyPortal.customer.loyaltyPoints >= m.pointsRequired;
-                      return (
-                        <div
-                          key={m.id}
-                          className="rounded-xl p-3 flex items-center justify-between gap-3 text-xs"
-                          style={{ backgroundColor: 'var(--dinovo-surface)' }}
-                        >
-                          <div>
-                            <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                              {m.title} ({m.pointsRequired} pts)
-                            </p>
-                            <p style={{ color: 'var(--dinovo-slate-blue)' }}>{m.rewardValue}</p>
-                          </div>
-                          <button
-                            type="button"
-                            disabled={!eligible}
-                            onClick={() => void handleRedeemMilestone(m.id)}
-                            className="rounded-lg px-3 py-1.5 font-semibold cursor-pointer disabled:opacity-45"
-                            style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                    <div
+                      className="rounded-2xl overflow-hidden divide-y"
+                      style={{ backgroundColor: '#F7F2E0', border: '1px solid #DAC2B2', borderColor: 'rgba(218, 194, 178, 0.65)' }}
+                    >
+                      {loyaltyPortal.milestones.map((m) => {
+                        const eligible = loyaltyPortal.customer.loyaltyPoints >= m.pointsRequired;
+                        return (
+                          <div
+                            key={m.id}
+                            className="p-3.5 flex items-center justify-between gap-3 text-xs"
                           >
-                            Redeem
-                          </button>
-                        </div>
-                      );
-                    })
+                            <div className="min-w-0">
+                              <p className="font-bold text-[#3A3D3A] truncate">
+                                {m.title} · {m.pointsRequired} pts
+                              </p>
+                              <p className="mt-0.5 truncate" style={{ color: '#707B6D' }}>
+                                {m.rewardValue}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={!eligible}
+                              onClick={() => void handleRedeemMilestone(m.id)}
+                              className="shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-45"
+                              style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                            >
+                              Redeem
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
 
                 {/* Optional Mobile Recovery */}
                 <form
                   onSubmit={handleRecoverLoyalty}
-                  className="pt-3 space-y-2"
+                  className="pt-3.5 space-y-2.5"
                   style={{ borderTop: '1px solid var(--dinovo-border)' }}
                 >
-                  <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                    Optional Mobile Recovery
-                  </p>
-                  <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                    {loyaltyPortal.customer.mobile
-                      ? `Linked mobile: ${loyaltyPortal.customer.mobile}`
-                      : 'Link your mobile number to recover points across devices.'}
-                  </p>
-                  <div className="flex gap-2">
+                  <div>
+                    <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
+                      Optional Mobile Recovery
+                    </p>
+                    <p className="text-[11px] mt-0.5" style={{ color: 'var(--dinovo-slate-blue)' }}>
+                      {loyaltyPortal.customer.mobile
+                        ? `Linked mobile: ${loyaltyPortal.customer.mobile}`
+                        : 'Link your mobile number to recover points across devices.'}
+                    </p>
+                  </div>
+                  <div className="space-y-2">
                     <input
                       type="tel"
                       required
                       value={recoverMobile}
                       onChange={(e) => setRecoverMobile(e.target.value)}
                       placeholder="Mobile number"
-                      className="flex-1 rounded-xl px-3 py-1.5 text-xs"
+                      className="w-full min-w-0 rounded-xl px-3 py-2 text-sm"
                       style={{ border: '1px solid var(--dinovo-border-strong)' }}
                     />
-                    <input
-                      type="text"
-                      value={recoverName}
-                      onChange={(e) => setRecoverName(e.target.value)}
-                      placeholder="Name"
-                      className="w-24 rounded-xl px-2.5 py-1.5 text-xs"
-                      style={{ border: '1px solid var(--dinovo-border-strong)' }}
-                    />
-                    <button
-                      type="submit"
-                      className="rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-                    >
-                      Save
-                    </button>
+                    <div className="flex items-stretch gap-2 min-w-0">
+                      <input
+                        type="text"
+                        value={recoverName}
+                        onChange={(e) => setRecoverName(e.target.value)}
+                        placeholder="Your name (optional)"
+                        className="min-w-0 flex-1 rounded-xl px-3 py-2 text-sm"
+                        style={{ border: '1px solid var(--dinovo-border-strong)' }}
+                      />
+                      <button
+                        type="submit"
+                        className="shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
+                        style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                      >
+                        Save
+                      </button>
+                    </div>
                   </div>
                 </form>
 
                 {/* Transaction History */}
                 {loyaltyPortal.transactions.length > 0 && (
-                  <div className="pt-2 space-y-1.5" style={{ borderTop: '1px solid var(--dinovo-border)' }}>
+                  <div className="pt-3 space-y-1.5" style={{ borderTop: '1px solid var(--dinovo-border)' }}>
                     <p className="text-xs font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                       Recent Activity
                     </p>
                     {loyaltyPortal.transactions.slice(0, 6).map((tx) => (
-                      <div key={tx.id} className="flex justify-between text-xs">
-                        <span style={{ color: 'var(--dinovo-slate-blue)' }}>{tx.description}</span>
-                        <strong>{tx.pointsDelta >= 0 ? `+${tx.pointsDelta}` : tx.pointsDelta}</strong>
+                      <div key={tx.id} className="flex items-center justify-between gap-2 text-xs">
+                        <span className="min-w-0 truncate" style={{ color: 'var(--dinovo-slate-blue)' }}>{tx.description}</span>
+                        <strong className="shrink-0">{tx.pointsDelta >= 0 ? `+${tx.pointsDelta}` : tx.pointsDelta}</strong>
                       </div>
                     ))}
                   </div>
@@ -1512,10 +1532,10 @@ export function CustomerMenuPage() {
       {/* 4. About Restaurant Modal */}
       {activeModal === 'about' && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)' }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)', backdropFilter: 'blur(4px)' }}
         >
-          <div className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style={{ border: '1px solid var(--dinovo-border)' }}>
+          <div className="w-full max-w-md min-w-0 rounded-2xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar" style={{ border: '1px solid var(--dinovo-border)' }}>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold" style={{ color: 'var(--dinovo-navy)' }}>
                 About {restaurant.name}
@@ -1597,11 +1617,11 @@ export function CustomerMenuPage() {
       {/* Mode B Cart & Checkout Modal */}
       {checkoutOpen && isOnlineMode && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-          style={{ backgroundColor: 'rgba(58, 61, 58, 0.52)' }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4"
+          style={{ backgroundColor: 'rgba(58, 61, 58, 0.52)', backdropFilter: 'blur(4px)' }}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#FBF8EC] p-6 space-y-4 shadow-xl"
+            className="w-full max-w-md min-w-0 rounded-2xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar"
             style={{ border: '1px solid var(--dinovo-border)' }}
           >
             <div className="flex items-center justify-between">

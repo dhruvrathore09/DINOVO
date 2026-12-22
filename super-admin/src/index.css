@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --pearl: #F7F2E0;
+  --cream: #FBF8EC;
+  --pewter: #3A3D3A;
+  --salmon: #BF897F;
+  --olive: #707B6D;
+  --sandstone: #DAC2B2;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--pearl);
+    color: var(--pewter);
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .font-logo {
+    font-family: "Instrument Serif", Georgia, serif;
+    letter-spacing: 0.06em;
+  }
+
+  .font-fraunces {
+    font-family: "Fraunces", Georgia, serif;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

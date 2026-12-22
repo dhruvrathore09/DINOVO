@@ -26,7 +26,7 @@ export function FunZoneModal({
       style={{ backgroundColor: 'rgba(58, 61, 58, 0.56)', backdropFilter: 'blur(4px)' }}
     >
       <div
-        className="w-full max-w-md rounded-3xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md min-w-0 rounded-3xl bg-[#FBF8EC] p-5 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar"
         style={{ border: '1px solid #DAC2B2' }}
       >
         <div className="flex items-center justify-between">
