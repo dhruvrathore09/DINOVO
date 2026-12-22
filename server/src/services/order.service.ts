@@ -199,7 +199,7 @@ export async function updateWaiterCallStatus(
 
 export async function createPublicOrder(
   slug: string,
-  input: CreateOrderInput,
+  input: Omit<CreateOrderInput, 'couponCode'> & { couponCode?: string | null },
   db = defaultPrisma
 ) {
   const restaurant = await db.restaurant.findUnique({

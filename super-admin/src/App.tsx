@@ -159,7 +159,6 @@ export function App() {
     setLoginError('');
     setLoggingIn(true);
     try {
-      setTargetUrls(backendUrlInput, frontendUrlInput);
       const res = await superAdminApi.login(email.trim(), password);
       setAdminToken(res.token);
       setOwner(res.owner);
@@ -345,38 +344,6 @@ export function App() {
                 className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#F7F2E0]"
                 style={{ border: '1px solid #DAC2B2' }}
               />
-            </div>
-
-            <div className="pt-2 space-y-2.5" style={{ borderTop: '1px solid #DAC2B2' }}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#707B6D]">
-                Connection Targets (Local / Render / Vercel)
-              </p>
-              <div>
-                <label className="block text-[11px] font-medium mb-1 text-[#707B6D]">
-                  Backend API URL
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={backendUrlInput}
-                  onChange={(e) => setBackendUrlInput(e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-xs bg-[#F7F2E0] font-mono"
-                  style={{ border: '1px solid #DAC2B2' }}
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-medium mb-1 text-[#707B6D]">
-                  Customer &amp; Owner Frontend URL
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={frontendUrlInput}
-                  onChange={(e) => setFrontendUrlInput(e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-xs bg-[#F7F2E0] font-mono"
-                  style={{ border: '1px solid #DAC2B2' }}
-                />
-              </div>
             </div>
 
             <button
@@ -727,72 +694,94 @@ export function App() {
           </section>
         )}
 
-        {/* 3. PENDING PHONEPE PRO PAYMENT REQUESTS */}
-        {pendingRequests.length > 0 && (
+        {/* 3. PRO PAYMENT APPROVALS & RECENT UTR LOG */}
+        {overview && (
           <section
             className="rounded-2xl bg-[#FBF8EC] p-5 space-y-4"
-            style={{ border: '1.5px solid #BF897F' }}
+            style={{
+              border: pendingRequests.length > 0 ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
+            }}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-fraunces text-lg font-semibold">
-                  Pending PhonePe Payment Approvals ({pendingRequests.length})
+                  Pro Payment Approvals ({pendingRequests.length} pending)
                 </h2>
                 <p className="text-xs text-[#707B6D]">
-                  Verify UTR in PhonePe before accepting Pro activation.
+                  Verify incoming PhonePe UTR payments and inspect recent Pro billing activity.
                 </p>
               </div>
+              <button
+                type="button"
+                disabled={loadingData}
+                onClick={() => void loadOverview()}
+                className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                style={{ border: '1px solid #DAC2B2', backgroundColor: '#F7F2E0' }}
+              >
+                Refresh Requests
+              </button>
             </div>
 
-            <div className="space-y-2.5">
-              {pendingRequests.map((reqItem) => (
-                <div
-                  key={reqItem.id}
-                  className="rounded-xl p-3.5 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                  style={{ border: '1px solid #DAC2B2' }}
-                >
-                  <div className="space-y-1 min-w-0">
-                    <p className="font-bold text-sm text-[#3A3D3A]">
-                      {reqItem.restaurant.name}{' '}
-                      <span className="font-normal text-xs text-[#707B6D]">
-                        ({reqItem.restaurant.owner.email})
-                      </span>
-                    </p>
-                    <p className="text-[#3A3D3A]">
-                      <strong>{reqItem.amountLabel}</strong> · {reqItem.description}
-                    </p>
-                    <p className="text-[11px] text-[#707B6D]">
-                      Submitted {new Date(reqItem.recordedAt).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      disabled={savingAction}
-                      onClick={() => void handleDecision(reqItem.id, 'APPROVE')}
-                      className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                      style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#BF897F]" />
-                      Accept Pro
-                    </button>
-                    <button
-                      type="button"
-                      disabled={savingAction}
-                      onClick={() => void handleDecision(reqItem.id, 'REJECT')}
-                      className="rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+            {overview.proRequests.length === 0 ? (
+              <p className="text-xs text-[#707B6D]">No Pro payment requests submitted yet.</p>
+            ) : (
+              <div className="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar pr-0.5">
+                {overview.proRequests.map((reqItem) => {
+                  const isPending = reqItem.status === 'PENDING_VERIFICATION';
+                  return (
+                    <div
+                      key={reqItem.id}
+                      className="rounded-xl p-3.5 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                       style={{
-                        border: '1px solid #BF897F',
-                        backgroundColor: '#FBF8EC',
+                        border: isPending ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
                       }}
                     >
-                      Reject
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                      <div className="space-y-1 min-w-0">
+                        <p className="font-bold text-sm text-[#3A3D3A]">
+                          {reqItem.restaurant.name}{' '}
+                          <span className="font-normal text-xs text-[#707B6D]">
+                            ({reqItem.restaurant.owner.email})
+                          </span>{' '}
+                          · <span className="text-xs font-semibold">{reqItem.amountLabel}</span>
+                        </p>
+                        <p className="text-[#3A3D3A]">{reqItem.description}</p>
+                        <p className="text-[11px] text-[#707B6D]">
+                          Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
+                          <strong className="text-[#3A3D3A]">{reqItem.status}</strong>
+                        </p>
+                      </div>
+
+                      {isPending && (
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={savingAction}
+                            onClick={() => void handleDecision(reqItem.id, 'APPROVE')}
+                            className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#BF897F]" />
+                            Accept Pro
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingAction}
+                            onClick={() => void handleDecision(reqItem.id, 'REJECT')}
+                            className="rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            style={{
+                              border: '1px solid #BF897F',
+                              backgroundColor: '#FBF8EC',
+                            }}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </section>
         )}
 

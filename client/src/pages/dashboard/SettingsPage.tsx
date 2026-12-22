@@ -91,10 +91,6 @@ export function SettingsPage() {
   // Phase 6 Settings Bundle
   const [bundle, setBundle] = useState<SettingsBundleResponse | null>(null);
   const [bundleLoading, setBundleLoading] = useState(true);
-  const [adminProRequests, setAdminProRequests] = useState<
-    Awaited<ReturnType<typeof managementService.listAdminProRequests>>['requests']
-  >([]);
-  const isFounder = owner?.email?.toLowerCase() === 'dhruv034@gmail.com';
 
   // Offer Form state
   const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
@@ -122,18 +118,12 @@ export function SettingsPage() {
     try {
       const data = await managementService.getSettingsBundle();
       setBundle(data);
-      if (isFounder) {
-        managementService
-          .listAdminProRequests()
-          .then((r) => setAdminProRequests(r.requests))
-          .catch(() => {});
-      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load restaurant settings.');
     } finally {
       setBundleLoading(false);
     }
-  }, [isFounder]);
+  }, []);
 
   useEffect(() => {
     void loadSettingsBundle();
@@ -453,21 +443,6 @@ export function SettingsPage() {
       setFeedback(res.message);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update subscription plan.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleAdminProDecision = async (recordId: string, action: 'APPROVE' | 'REJECT') => {
-    clearStatus();
-    setSaving(true);
-    try {
-      const res = await managementService.decideAdminProRequest(recordId, { action });
-      setFeedback(res.message);
-      const updatedList = await managementService.listAdminProRequests();
-      setAdminProRequests(updatedList.requests);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to update payment request.');
     } finally {
       setSaving(false);
     }
@@ -1057,96 +1032,6 @@ export function SettingsPage() {
                   </div>
                 )}
               </div>
-
-              {isFounder && (
-                <div
-                  className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
-                  style={{ border: '1.5px solid #BF897F' }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                        Pro Payment Approvals (Admin)
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                        Verify incoming PhonePe UTR payments before activating Pro for a restaurant.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void managementService
-                          .listAdminProRequests()
-                          .then((r) => setAdminProRequests(r.requests))
-                      }
-                      className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ border: '1px solid #DAC2B2', color: '#3A3D3A' }}
-                    >
-                      Refresh Requests
-                    </button>
-                  </div>
-
-                  {adminProRequests.length === 0 ? (
-                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                      No Pro payment requests submitted yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {adminProRequests.map((reqItem) => {
-                        const isPending = reqItem.status === 'PENDING_VERIFICATION';
-                        return (
-                          <div
-                            key={reqItem.id}
-                            className="rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                            style={{ backgroundColor: 'var(--dinovo-surface)' }}
-                          >
-                            <div className="space-y-1">
-                              <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                                {reqItem.restaurant.name} ({reqItem.restaurant.owner.email}) ·{' '}
-                                {reqItem.amountLabel}
-                              </p>
-                              <p style={{ color: 'var(--dinovo-slate-blue)' }}>
-                                {reqItem.description}
-                              </p>
-                              <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                                Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
-                                <strong>{reqItem.status}</strong>
-                              </p>
-                            </div>
-
-                            {isPending && (
-                              <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => void handleAdminProDecision(reqItem.id, 'APPROVE')}
-                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                                  style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-                                >
-                                  Accept &amp; Activate Pro
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => void handleAdminProDecision(reqItem.id, 'REJECT')}
-                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                                  style={{
-                                    border: '1px solid #BF897F',
-                                    color: '#3A3D3A',
-                                    backgroundColor: '#FBF8EC',
-                                  }}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
           )}
 
@@ -1653,96 +1538,6 @@ export function SettingsPage() {
                   </div>
                 )}
               </div>
-
-              {isFounder && (
-                <div
-                  className="rounded-xl bg-[#FBF8EC] p-6 space-y-4"
-                  style={{ border: '1.5px solid #BF897F' }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                        Pro Payment Approvals (Admin)
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                        Verify incoming PhonePe UTR payments before activating Pro for a restaurant.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void managementService
-                          .listAdminProRequests()
-                          .then((r) => setAdminProRequests(r.requests))
-                      }
-                      className="rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                      style={{ border: '1px solid #DAC2B2', color: '#3A3D3A' }}
-                    >
-                      Refresh Requests
-                    </button>
-                  </div>
-
-                  {adminProRequests.length === 0 ? (
-                    <p className="text-xs" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                      No Pro payment requests submitted yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {adminProRequests.map((reqItem) => {
-                        const isPending = reqItem.status === 'PENDING_VERIFICATION';
-                        return (
-                          <div
-                            key={reqItem.id}
-                            className="rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                            style={{ backgroundColor: 'var(--dinovo-surface)' }}
-                          >
-                            <div className="space-y-1">
-                              <p className="font-bold" style={{ color: 'var(--dinovo-navy)' }}>
-                                {reqItem.restaurant.name} ({reqItem.restaurant.owner.email}) ·{' '}
-                                {reqItem.amountLabel}
-                              </p>
-                              <p style={{ color: 'var(--dinovo-slate-blue)' }}>
-                                {reqItem.description}
-                              </p>
-                              <p className="text-[11px]" style={{ color: 'var(--dinovo-slate-blue)' }}>
-                                Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
-                                <strong>{reqItem.status}</strong>
-                              </p>
-                            </div>
-
-                            {isPending && (
-                              <div className="flex items-center gap-2 shrink-0">
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => void handleAdminProDecision(reqItem.id, 'APPROVE')}
-                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                                  style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
-                                >
-                                  Accept &amp; Activate Pro
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={saving}
-                                  onClick={() => void handleAdminProDecision(reqItem.id, 'REJECT')}
-                                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-                                  style={{
-                                    border: '1px solid #BF897F',
-                                    color: '#3A3D3A',
-                                    backgroundColor: '#FBF8EC',
-                                  }}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
           )}
 

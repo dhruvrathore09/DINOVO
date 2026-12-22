@@ -176,9 +176,8 @@ export async function updateRestaurantSubscriptionBySuperAdmin(
         data: {
           restaurantId,
           plan: 'PREMIUM',
-          description: `Super Admin granted Pro (${cycle} · ${days} days)${
-            input.note ? ` · ${input.note}` : ''
-          }`,
+          description: `Super Admin granted Pro (${cycle} · ${days} days)${input.note ? ` · ${input.note}` : ''
+            }`,
           amountLabel: cycle === 'ANNUAL' ? '₹4,790 / year' : '₹499 / month',
           status: 'ACTIVE',
         },
