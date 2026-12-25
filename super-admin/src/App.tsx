@@ -400,13 +400,13 @@ export function App() {
           borderBottom: '1px solid #DAC2B2',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="font-logo text-2xl sm:text-3xl text-[#3A3D3A] shrink-0">DINOVO</span>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span className="font-logo text-xl sm:text-3xl text-[#3A3D3A] shrink-0">DINOVO</span>
             <span className="h-4 w-px bg-[#DAC2B2] shrink-0" />
             <div className="min-w-0">
               <p className="text-xs sm:text-sm font-bold text-[#3A3D3A] truncate">
-                Super Admin Portal
+                Super Admin
               </p>
               <p className="text-[11px] text-[#707B6D] truncate hidden sm:block">
                 {owner.email}
@@ -414,11 +414,12 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowTargetsDrawer(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-[#DAC2B2]/35"
+              aria-label="Targets"
+              className="inline-flex items-center gap-1.5 rounded-full p-2 sm:px-3 sm:py-2 text-xs font-semibold cursor-pointer hover:bg-[#DAC2B2]/35"
               style={{ backgroundColor: '#FBF8EC', border: '1px solid #DAC2B2' }}
             >
               <Link2 className="h-3.5 w-3.5 text-[#BF897F]" />
@@ -429,18 +430,19 @@ export function App() {
               type="button"
               disabled={loadingData}
               onClick={() => void loadOverview()}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60"
+              aria-label="Refresh"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 sm:px-3.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
               style={{ backgroundColor: '#3A3D3A', color: '#F7F2E0' }}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`} />
-              <span className="hidden xs:inline">Refresh</span>
+              <span className="hidden sm:inline">Refresh</span>
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
               aria-label="Logout"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold cursor-pointer hover:bg-[#DAC2B2]/35"
+              className="inline-flex items-center gap-1.5 rounded-full p-2 sm:px-3 sm:py-2 text-xs font-semibold cursor-pointer hover:bg-[#DAC2B2]/35"
               style={{ backgroundColor: '#FBF8EC', border: '1px solid #DAC2B2' }}
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -450,17 +452,17 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 overflow-x-hidden">
         {feedback && (
           <div
-            className="rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-2"
+            className="rounded-2xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-2 min-w-0"
             style={{
               backgroundColor: 'rgba(112, 123, 109, 0.16)',
               border: '1px solid #707B6D',
             }}
           >
-            <span>{feedback}</span>
-            <button type="button" onClick={() => setFeedback('')} className="cursor-pointer p-1">
+            <span className="min-w-0 break-words">{feedback}</span>
+            <button type="button" onClick={() => setFeedback('')} className="cursor-pointer p-1 shrink-0">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -469,7 +471,7 @@ export function App() {
         {error && (
           <div
             role="alert"
-            className="rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium"
+            className="rounded-2xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm font-medium break-words"
             style={{
               backgroundColor: 'rgba(191, 137, 127, 0.22)',
               border: '1px solid rgba(191, 137, 127, 0.55)',
@@ -481,10 +483,10 @@ export function App() {
 
         {/* 1. LIVE INFRASTRUCTURE MONITOR: BACKEND, FRONTEND, DATABASE */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 className="font-fraunces text-lg sm:text-xl font-semibold flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[#BF897F]" />
-              Live Stack Health
+              <Activity className="h-4 w-4 text-[#BF897F] shrink-0" />
+              <span>Live Stack Health</span>
             </h2>
             <span className="text-[11px] text-[#707B6D]">
               {overview?.systemHealth.backend.checkedAt
@@ -493,26 +495,29 @@ export function App() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {/* Backend API Health */}
             <div
-              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3"
+              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3 min-w-0 overflow-hidden"
               style={{ border: '1px solid #DAC2B2' }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <span className="h-9 w-9 rounded-xl bg-[#3A3D3A] text-[#F7F2E0] flex items-center justify-center shrink-0">
                     <Server className="h-4 w-4" />
                   </span>
-                  <div>
-                    <p className="text-sm font-bold">Backend API</p>
-                    <p className="text-[11px] text-[#707B6D] font-mono truncate max-w-[180px]">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold truncate">Backend API</p>
+                    <p
+                      title={activeBackendUrl}
+                      className="text-[11px] text-[#707B6D] font-mono truncate"
+                    >
                       {activeBackendUrl}
                     </p>
                   </div>
                 </div>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 whitespace-nowrap"
                   style={{
                     backgroundColor:
                       overview?.systemHealth.backend.status === 'OPERATIONAL'
@@ -537,19 +542,19 @@ export function App() {
                 className="grid grid-cols-3 gap-2 pt-3 text-xs"
                 style={{ borderTop: '1px solid rgba(218, 194, 178, 0.65)' }}
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">API RTT</p>
-                  <p className="font-bold">{backendLatencyMs ? `${backendLatencyMs} ms` : '—'}</p>
+                  <p className="font-bold truncate">{backendLatencyMs ? `${backendLatencyMs} ms` : '—'}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Uptime</p>
-                  <p className="font-bold">
+                  <p className="font-bold truncate">
                     {overview ? formatUptime(overview.systemHealth.backend.uptimeSeconds) : '—'}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Memory</p>
-                  <p className="font-bold">
+                  <p className="font-bold truncate">
                     {overview ? `${overview.systemHealth.backend.memoryMb} MB` : '—'}
                   </p>
                 </div>
@@ -558,23 +563,26 @@ export function App() {
 
             {/* Frontend Web Health */}
             <div
-              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3"
+              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3 min-w-0 overflow-hidden"
               style={{ border: '1px solid #DAC2B2' }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <span className="h-9 w-9 rounded-xl bg-[#BF897F]/25 text-[#3A3D3A] flex items-center justify-center shrink-0">
                     <Globe className="h-4 w-4" />
                   </span>
-                  <div>
-                    <p className="text-sm font-bold">Frontend App</p>
-                    <p className="text-[11px] text-[#707B6D] font-mono truncate max-w-[180px]">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold truncate">Frontend App</p>
+                    <p
+                      title={activeFrontendUrl}
+                      className="text-[11px] text-[#707B6D] font-mono truncate"
+                    >
                       {activeFrontendUrl}
                     </p>
                   </div>
                 </div>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 whitespace-nowrap"
                   style={{
                     backgroundColor:
                       frontendPing?.status === 'OPERATIONAL'
@@ -601,24 +609,24 @@ export function App() {
                 className="grid grid-cols-3 gap-2 pt-3 text-xs"
                 style={{ borderTop: '1px solid rgba(218, 194, 178, 0.65)' }}
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Ping</p>
-                  <p className="font-bold">
+                  <p className="font-bold truncate">
                     {frontendPing && frontendPing.latencyMs > 0
                       ? `${frontendPing.latencyMs} ms`
                       : '—'}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">HTTP</p>
-                  <p className="font-bold">{frontendPing?.httpStatus ?? '—'}</p>
+                  <p className="font-bold truncate">{frontendPing?.httpStatus ?? '—'}</p>
                 </div>
                 <div className="flex items-end justify-end">
                   <a
                     href={activeFrontendUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold underline text-[#3A3D3A]"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold underline text-[#3A3D3A] whitespace-nowrap"
                   >
                     Open <ExternalLink className="h-3 w-3" />
                   </a>
@@ -628,23 +636,23 @@ export function App() {
 
             {/* PostgreSQL DB Health */}
             <div
-              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3"
+              className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-3 min-w-0 overflow-hidden"
               style={{ border: '1px solid #DAC2B2' }}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <span className="h-9 w-9 rounded-xl bg-[#707B6D]/20 text-[#3A3D3A] flex items-center justify-center shrink-0">
                     <Database className="h-4 w-4" />
                   </span>
-                  <div>
-                    <p className="text-sm font-bold">Database</p>
-                    <p className="text-[11px] text-[#707B6D]">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold truncate">Database</p>
+                    <p className="text-[11px] text-[#707B6D] truncate">
                       {overview?.systemHealth.database.provider || 'PostgreSQL · Prisma'}
                     </p>
                   </div>
                 </div>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shrink-0 whitespace-nowrap"
                   style={{
                     backgroundColor:
                       overview?.systemHealth.database.status === 'OPERATIONAL'
@@ -669,19 +677,19 @@ export function App() {
                 className="grid grid-cols-3 gap-2 pt-3 text-xs"
                 style={{ borderTop: '1px solid rgba(218, 194, 178, 0.65)' }}
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Query Ping</p>
-                  <p className="font-bold">
+                  <p className="font-bold truncate">
                     {overview ? `${overview.systemHealth.database.latencyMs} ms` : '—'}
                   </p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Owners</p>
-                  <p className="font-bold">{overview?.systemHealth.database.totalOwners ?? '—'}</p>
+                  <p className="font-bold truncate">{overview?.systemHealth.database.totalOwners ?? '—'}</p>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] uppercase text-[#707B6D]">Orders</p>
-                  <p className="font-bold">{overview?.systemHealth.database.totalOrders ?? '—'}</p>
+                  <p className="font-bold truncate">{overview?.systemHealth.database.totalOrders ?? '—'}</p>
                 </div>
               </div>
             </div>
@@ -704,14 +712,17 @@ export function App() {
                 label: 'Open Support Issues',
                 value: overview.summary.openSupportTicketsCount,
                 accent: overview.summary.openSupportTicketsCount > 0 ? '#BF897F' : undefined,
+                spanFullMobile: true,
               },
             ].map((card) => (
               <div
                 key={card.label}
-                className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5"
+                className={`rounded-2xl bg-[#FBF8EC] p-3.5 sm:p-5 min-w-0 ${
+                  card.spanFullMobile ? 'col-span-2 sm:col-span-1' : ''
+                }`}
                 style={{ border: '1px solid #DAC2B2' }}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#707B6D]">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#707B6D] leading-snug">
                   {card.label}
                 </p>
                 <p
@@ -728,14 +739,14 @@ export function App() {
         {/* 3. PRO PAYMENT APPROVALS & RECENT UTR LOG */}
         {overview && (
           <section
-            className="rounded-2xl bg-[#FBF8EC] p-5 space-y-4"
+            className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-4 min-w-0 overflow-hidden"
             style={{
               border: pendingRequests.length > 0 ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
             }}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-fraunces text-lg font-semibold">
+              <div className="min-w-0">
+                <h2 className="font-fraunces text-base sm:text-lg font-semibold">
                   Pro Payment Approvals ({pendingRequests.length} pending)
                 </h2>
                 <p className="text-xs text-[#707B6D]">
@@ -746,7 +757,7 @@ export function App() {
                 type="button"
                 disabled={loadingData}
                 onClick={() => void loadOverview()}
-                className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                className="rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60 shrink-0"
                 style={{ border: '1px solid #DAC2B2', backgroundColor: '#F7F2E0' }}
               >
                 Refresh Requests
@@ -762,20 +773,20 @@ export function App() {
                   return (
                     <div
                       key={reqItem.id}
-                      className="rounded-xl p-3.5 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      className="rounded-xl p-3.5 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs min-w-0"
                       style={{
                         border: isPending ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
                       }}
                     >
-                      <div className="space-y-1 min-w-0">
-                        <p className="font-bold text-sm text-[#3A3D3A]">
+                      <div className="space-y-1 min-w-0 flex-1 break-words">
+                        <p className="font-bold text-sm text-[#3A3D3A] break-words">
                           {reqItem.restaurant.name}{' '}
-                          <span className="font-normal text-xs text-[#707B6D]">
+                          <span className="font-normal text-xs text-[#707B6D] break-all">
                             ({reqItem.restaurant.owner.email})
                           </span>{' '}
                           · <span className="text-xs font-semibold">{reqItem.amountLabel}</span>
                         </p>
-                        <p className="text-[#3A3D3A]">{reqItem.description}</p>
+                        <p className="text-[#3A3D3A] break-words">{reqItem.description}</p>
                         <p className="text-[11px] text-[#707B6D]">
                           Submitted {new Date(reqItem.recordedAt).toLocaleString()} · Status:{' '}
                           <strong className="text-[#3A3D3A]">{reqItem.status}</strong>
@@ -783,7 +794,7 @@ export function App() {
                       </div>
 
                       {isPending && (
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
                             disabled={savingAction}
@@ -819,7 +830,7 @@ export function App() {
         {/* 3B. REPORTED ISSUES & SUPPORT TICKETS */}
         {overview && (
           <section
-            className="rounded-2xl bg-[#FBF8EC] p-5 space-y-4"
+            className="rounded-2xl bg-[#FBF8EC] p-4 sm:p-5 space-y-4 min-w-0 overflow-hidden"
             style={{
               border:
                 overview.summary.openSupportTicketsCount > 0
@@ -827,12 +838,14 @@ export function App() {
                   : '1px solid #DAC2B2',
             }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-fraunces text-lg font-semibold flex items-center gap-2">
-                  <Ticket className="h-4 w-4 text-[#BF897F]" />
-                  Reported Issues &amp; Support Tickets ({overview.summary.openSupportTicketsCount}{' '}
-                  open)
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="font-fraunces text-base sm:text-lg font-semibold flex items-center gap-2 flex-wrap">
+                  <Ticket className="h-4 w-4 text-[#BF897F] shrink-0" />
+                  <span>
+                    Reported Issues &amp; Support Tickets (
+                    {overview.summary.openSupportTicketsCount} open)
+                  </span>
                 </h2>
                 <p className="text-xs text-[#707B6D]">
                   Support requests submitted from hotel/café dashboards.
@@ -840,7 +853,7 @@ export function App() {
               </div>
 
               <div
-                className="inline-flex rounded-full p-1 bg-[#F7F2E0]"
+                className="flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full p-1 bg-[#F7F2E0] self-start max-w-full"
                 style={{ border: '1px solid #DAC2B2' }}
               >
                 {(
@@ -855,7 +868,7 @@ export function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => setTicketFilter(tab.id)}
-                    className="rounded-full px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold cursor-pointer whitespace-nowrap"
                     style={{
                       backgroundColor: ticketFilter === tab.id ? '#3A3D3A' : 'transparent',
                       color: ticketFilter === tab.id ? '#F7F2E0' : '#707B6D',
@@ -876,18 +889,18 @@ export function App() {
                   return (
                     <div
                       key={ticket.id}
-                      className="rounded-xl p-4 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
+                      className="rounded-xl p-3.5 sm:p-4 bg-[#F7F2E0] flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs min-w-0"
                       style={{
                         border: isOpen ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
                       }}
                     >
-                      <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="space-y-1.5 min-w-0 flex-1 break-words">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-sm text-[#3A3D3A]">
+                          <span className="font-bold text-sm text-[#3A3D3A] break-words">
                             {ticket.subject}
                           </span>
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0"
                             style={{
                               backgroundColor: 'rgba(112, 123, 109, 0.16)',
                               color: '#3A3D3A',
@@ -896,7 +909,7 @@ export function App() {
                             {ticket.category.replace('_', ' ')}
                           </span>
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                            className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0"
                             style={{
                               backgroundColor:
                                 ticket.status === 'RESOLVED'
@@ -909,11 +922,12 @@ export function App() {
                           </span>
                         </div>
 
-                        <p className="text-[#3A3D3A] leading-relaxed">{ticket.message}</p>
+                        <p className="text-[#3A3D3A] leading-relaxed break-words">{ticket.message}</p>
 
-                        <p className="text-[11px] text-[#707B6D]">
+                        <p className="text-[11px] text-[#707B6D] break-words">
                           <strong className="text-[#3A3D3A]">{ticket.restaurant.name}</strong> ·{' '}
-                          {ticket.restaurant.owner.name} ({ticket.restaurant.owner.email}
+                          {ticket.restaurant.owner.name} (
+                          <span className="break-all">{ticket.restaurant.owner.email}</span>
                           {ticket.restaurant.owner.mobile
                             ? ` · ${ticket.restaurant.owner.mobile}`
                             : ''}
@@ -977,8 +991,8 @@ export function App() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 sm:w-64 min-w-[200px]">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-64 min-w-0">
                 <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#707B6D]" />
                 <input
                   type="search"
@@ -991,7 +1005,7 @@ export function App() {
               </div>
 
               <div
-                className="inline-flex rounded-full p-1 bg-[#FBF8EC]"
+                className="inline-flex flex-wrap rounded-full p-1 bg-[#FBF8EC] max-w-full"
                 style={{ border: '1px solid #DAC2B2' }}
               >
                 {(['ALL', 'PRO', 'FREE'] as const).map((tab) => (
@@ -1029,13 +1043,13 @@ export function App() {
                   return (
                     <article
                       key={cafe.id}
-                      className="rounded-2xl bg-[#FBF8EC] p-4 space-y-3"
+                      className="rounded-2xl bg-[#FBF8EC] p-4 space-y-3 min-w-0 overflow-hidden"
                       style={{
                         border: isPro ? '1.5px solid #BF897F' : '1px solid #DAC2B2',
                       }}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <div className="min-w-0 flex-1">
                           <h3 className="font-fraunces text-lg font-semibold text-[#3A3D3A] truncate">
                             {cafe.name}
                           </h3>
@@ -1043,14 +1057,14 @@ export function App() {
                             href={`${activeFrontendUrl}/menu/${cafe.slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-[#707B6D] underline"
+                            className="inline-flex items-center gap-1 text-[11px] text-[#707B6D] underline max-w-full"
                           >
-                            /menu/{cafe.slug}
-                            <ExternalLink className="h-3 w-3" />
+                            <span className="truncate">/menu/{cafe.slug}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" />
                           </a>
                         </div>
                         <span
-                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                          className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
                           style={{
                             backgroundColor: isPro ? '#BF897F' : 'rgba(112, 123, 109, 0.16)',
                             color: isPro ? '#F7F2E0' : '#3A3D3A',
@@ -1060,12 +1074,12 @@ export function App() {
                         </span>
                       </div>
 
-                      <div className="text-xs space-y-1 text-[#707B6D]">
-                        <p>
+                      <div className="text-xs space-y-1 text-[#707B6D] break-words">
+                        <p className="break-words">
                           Owner: <strong className="text-[#3A3D3A]">{cafe.owner.name}</strong> ·{' '}
-                          {cafe.owner.email}
+                          <span className="break-all">{cafe.owner.email}</span>
                         </p>
-                        <p>
+                        <p className="break-words">
                           Activity: {cafe.counts.menuItems} dishes · {cafe.counts.tables} tables ·{' '}
                           {cafe.counts.orders} orders · {cafe.orderingMode}
                         </p>
