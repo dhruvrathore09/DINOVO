@@ -30,6 +30,7 @@ import {
   setTargetUrls,
   superAdminApi,
   SuperAdminApiError,
+  warmUpBackend,
   type FrontendPingResult,
   type SuperAdminOverviewResponse,
   type SuperAdminRestaurant,
@@ -138,6 +139,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    warmUpBackend();
     const token = getAdminToken();
     if (!token) {
       setAuthChecking(false);

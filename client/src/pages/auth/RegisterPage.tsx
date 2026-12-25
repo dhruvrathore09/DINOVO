@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DinovoLogo } from '../../components/DinovoLogo';
 import { useAuth } from '../../context/AuthContext';
-import { ApiError } from '../../services/api';
+import { ApiError, warmUpServer } from '../../services/api';
 import { authService } from '../../services/authService';
 
 export function RegisterPage() {
@@ -23,6 +23,10 @@ export function RegisterPage() {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    warmUpServer();
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,7 +66,7 @@ export function RegisterPage() {
       if (err instanceof ApiError) {
         setError(err.details?.[0]?.message || err.message);
       } else {
-        setError('Unable to reach server. Please ensure the backend API and database are running.');
+        setError('Server is waking up or temporarily unreachable. Please wait 20–30 seconds and try again.');
       }
     } finally {
       setSubmitting(false);

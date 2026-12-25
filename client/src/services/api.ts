@@ -54,6 +54,30 @@ export function resolveApiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
+export function warmUpServer(): void {
+  fetch(resolveApiUrl('/api/health'), { credentials: 'include' }).catch(() => {
+    // ignore background warm-up errors
+  });
+}
+
+async function waitForRemoteBackendWakeup(signal?: AbortSignal | null): Promise<boolean> {
+  const healthUrl = resolveApiUrl('/api/health');
+  if (!healthUrl.startsWith('https://')) return false;
+
+  const deadline = Date.now() + 35_000;
+  while (Date.now() < deadline) {
+    if (signal?.aborted) return false;
+    try {
+      const probe = await fetch(healthUrl, { credentials: 'include', signal });
+      if (probe.ok) return true;
+    } catch {
+      // backend still spinning up
+    }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  return false;
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -64,11 +88,29 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(resolveApiUrl(path), {
-    ...init,
-    headers,
-    credentials: 'include',
-  });
+  const url = resolveApiUrl(path);
+  const executeFetch = () =>
+    fetch(url, {
+      ...init,
+      headers,
+      credentials: 'include',
+    });
+
+  let response: Response;
+  try {
+    response = await executeFetch();
+    if (
+      (response.status === 502 || response.status === 503 || response.status === 504) &&
+      (await waitForRemoteBackendWakeup(init.signal))
+    ) {
+      response = await executeFetch();
+    }
+  } catch (err) {
+    if (init.signal?.aborted) throw err;
+    const woke = await waitForRemoteBackendWakeup(init.signal);
+    if (!woke) throw err;
+    response = await executeFetch();
+  }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {

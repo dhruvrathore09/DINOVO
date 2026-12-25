@@ -49,6 +49,30 @@ export class SuperAdminApiError extends Error {
   }
 }
 
+export function warmUpBackend(): void {
+  const base = getBackendUrl();
+  fetch(`${base}/api/health`).catch(() => {
+    // ignore background warm-up errors
+  });
+}
+
+async function waitForRemoteBackendWakeup(base: string, signal?: AbortSignal | null): Promise<boolean> {
+  if (!base.startsWith('https://')) return false;
+
+  const deadline = Date.now() + 35_000;
+  while (Date.now() < deadline) {
+    if (signal?.aborted) return false;
+    try {
+      const probe = await fetch(`${base}/api/health`, { signal });
+      if (probe.ok) return true;
+    } catch {
+      // backend still waking up on Render free tier
+    }
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  return false;
+}
+
 export async function adminRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const base = getBackendUrl();
   const token = getAdminToken();
@@ -60,10 +84,27 @@ export async function adminRequest<T>(path: string, options: RequestInit = {}): 
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${base}${path}`, {
-    ...options,
-    headers,
-  });
+  const executeFetch = () =>
+    fetch(`${base}${path}`, {
+      ...options,
+      headers,
+    });
+
+  let res: Response;
+  try {
+    res = await executeFetch();
+    if (
+      (res.status === 502 || res.status === 503 || res.status === 504) &&
+      (await waitForRemoteBackendWakeup(base, options.signal))
+    ) {
+      res = await executeFetch();
+    }
+  } catch (err) {
+    if (options.signal?.aborted) throw err;
+    const woke = await waitForRemoteBackendWakeup(base, options.signal);
+    if (!woke) throw err;
+    res = await executeFetch();
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
